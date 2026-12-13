@@ -1,0 +1,6 @@
+# Solviqua Full Self-Hosted / Docker / Heavy Worker Dependencies
+-r requirements.txt
+playwright
+imageio-ffmpeg
+yt-dlp[default]
+pytesseract

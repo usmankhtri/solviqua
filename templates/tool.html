@@ -1,0 +1,863 @@
+{% extends "base.html" %}
+{% block content %}
+{% set is_workbench = tool.ui_mode == 'live_workbench' %}
+<section class="sq-hero-atmosphere pt-12 sm:pt-16 pb-20">
+  <div class="{{ 'max-w-5xl' if is_workbench else 'max-w-3xl' }} mx-auto px-6">
+    <!-- Clean Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="text-xs text-slate-600 dark:text-slate-400 mb-6 flex items-center gap-2">
+      <a href="/" class="hover:text-[#0B1326] dark:hover:text-white transition-colors">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/category/{{ category.slug }}" class="hover:text-[#0B1326] dark:hover:text-white transition-colors">{{ category.name }}</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page" class="text-[#0B1326] dark:text-white font-semibold truncate">{{ tool.name }}</span>
+    </nav>
+
+    <!-- Single-Focus Title + Pitch + Unobtrusive Try Example Pill -->
+    <div class="pb-7 border-b border-slate-900/8 dark:border-slate-400/14 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+      <div class="max-w-2xl">
+        <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-[#0B1326] dark:text-white">{{ tool.name }}</h1>
+        <p class="mt-2.5 text-base text-slate-600 dark:text-slate-300 leading-relaxed">{{ tool.short_pitch }}</p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        {% if tool.sample_values %}
+        <button type="button" id="try-example-btn" class="sq-pressable sq-well px-3.5 py-2 sq-r-pill text-xs font-semibold text-[#1D4ED8] dark:text-[#93C5FD] hover:border-[#60A5FA]/60 cursor-pointer whitespace-nowrap">
+          Try Example
+        </button>
+        {% endif %}
+        <button type="button" id="pin-tool-btn" aria-pressed="false" class="sq-pressable sq-well px-3.5 py-2 sq-r-pill text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#60A5FA]/60 cursor-pointer whitespace-nowrap">
+          Pin
+        </button>
+      </div>
+    </div>
+
+    {% if handoff %}
+    <div role="status" class="mt-6 sq-glass sq-r-card px-5 py-3.5 text-xs text-[#0B1326] dark:text-slate-100 border-[#2563EB]/35">
+      Continued from <strong class="font-mono">{{ handoff.source_tool_id }}</strong>: {{ handoff.result_summary }}
+    </div>
+    {% endif %}
+
+    <!-- Centered Single-Focus Studio Canvas -->
+    <div id="tool-stage" class="mt-8 sq-glass-strong sq-r-showcase p-6 sm:p-8"></div>
+
+    <!-- Calm Living Prism SSE Telemetry Loader (Real SSE — Zero Fake Timers) -->
+    <div id="telemetry-panel" role="status" aria-live="polite" aria-atomic="false" class="hidden mt-8 sq-glass-strong sq-r-showcase p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
+            <svg width="48" height="48" class="w-12 h-12 animate-prism-orbit" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" stroke="#60A5FA" stroke-width="2" stroke-opacity="0.4" />
+              <polygon points="32,10 50,20 50,44 32,54 14,44 14,20" stroke="#93C5FD" stroke-width="1.5" stroke-opacity="0.65" />
+              <path d="M32 10 L50 20 L32 32 Z" fill="#93C5FD" fill-opacity="0.9" />
+              <path d="M32 32 L50 20 L50 44 L32 54 Z" fill="#2563EB" fill-opacity="0.9" />
+            </svg>
+            <span aria-hidden="true" class="w-2.5 h-2.5 rounded-full bg-white animate-prism-pulse absolute shadow-md"></span>
+          </div>
+          <div>
+            <div id="telemetry-stage" class="font-display text-lg font-bold text-[#0B1326] dark:text-white">Running…</div>
+            <div id="telemetry-tip" class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Streaming real-time engine progress.</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="text-end text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300">
+            <div id="telemetry-pct" class="text-base font-bold text-[#1D4ED8] dark:text-[#93C5FD]">0%</div>
+            <div id="telemetry-meta">0.00s &middot; 0 B/s</div>
+          </div>
+          <button type="button" id="cancel-job-btn" class="sq-pressable sq-well px-3.5 py-2 sq-r-pill text-xs font-semibold text-red-700 dark:text-red-300 hover:border-red-400/60 cursor-pointer">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-5 h-2 rounded-full bg-slate-900/10 dark:bg-slate-400/15 sq-shimmer-track" role="progressbar" aria-label="Job progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="telemetry-progressbar">
+        <div id="telemetry-bar" class="h-full rounded-full sq-shimmer-bar transition-all duration-200" style="width: 4%"></div>
+      </div>
+
+      <ul id="telemetry-stages" class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></ul>
+    </div>
+
+    <!-- Presentation-Grade Output Showcase -->
+    <div id="result-panel" aria-live="polite" class="hidden mt-8 sq-glass-strong sq-r-showcase p-6 sm:p-8 space-y-6"></div>
+
+    <!-- Continue With Companion Tool Handoff Bar (Appears After Run) -->
+    {% if companions %}
+    <aside id="handoff-bar" aria-label="Continue with companion tool" class="hidden mt-6 sq-glass sq-r-card px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <span class="text-xs font-semibold text-[#1D4ED8] dark:text-[#93C5FD]">Continue With Companion Tool</span>
+      <div class="flex flex-wrap gap-2">
+        {% for comp in companions[:4] %}
+        <button type="button" data-companion="{{ comp.id }}" class="handoff-btn sq-pressable sq-well px-3.5 py-2 sq-r-pill text-xs font-semibold text-[#0B1326] dark:text-white hover:border-[#60A5FA]/60 cursor-pointer">
+          {{ comp.name }} <span aria-hidden="true" class="rtl-flip inline-block">&rarr;</span>
+        </button>
+        {% endfor %}
+      </div>
+    </aside>
+
+    <!-- Minimal Companion Row Below Studio (No Crowded Sidebar) -->
+    <div class="mt-14 pt-8 border-t border-slate-900/8 dark:border-slate-400/14">
+      <h2 class="font-display text-lg font-bold text-[#0B1326] dark:text-white">Related Workspaces</h2>
+      <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for comp in companions[:3] %}
+        <a href="/tool/{{ comp.id }}" class="spotlight-card sq-r-card p-5 block">
+          <div class="font-display text-sm font-bold text-[#0B1326] dark:text-white">{{ comp.name }}</div>
+          <p class="mt-1 text-xs text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">{{ comp.short_pitch }}</p>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Image Lightbox Modal -->
+<div id="sq-lightbox" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-6" role="dialog" aria-modal="true" aria-label="Expanded image preview">
+  <button type="button" id="sq-lightbox-close" aria-label="Close preview" class="fixed top-5 end-5 px-4 py-2 sq-r-pill sq-popover text-xs font-semibold text-[#0B1326] dark:text-white cursor-pointer">Done</button>
+  <img id="sq-lightbox-img" src="" alt="Expanded preview" width="960" height="640" class="max-h-[86vh] max-w-[92vw] w-auto h-auto sq-r-card shadow-2xl border border-slate-400/20" />
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.addEventListener('DOMContentLoaded', function () {
+    const TOOL = {{ tool_json | safe }};
+    const stageEl = document.getElementById('tool-stage');
+    const telemetryEl = document.getElementById('telemetry-panel');
+    const resultEl = document.getElementById('result-panel');
+    const handoffBar = document.getElementById('handoff-bar');
+    const pinBtn = document.getElementById('pin-tool-btn');
+    const tryExampleBtn = document.getElementById('try-example-btn');
+
+    const state = {};
+    let selectedFile = null;
+    let selectedFilePreview = '';
+    let activeStep = 0;
+    let activeJobId = null;
+    let activeSource = null;
+    let lastCompletedSnap = null;
+
+    if (window.SolviquaStore) {
+      window.SolviquaStore.recordRecent(TOOL);
+      const syncPin = () => {
+        const pinned = window.SolviquaStore.isPinned(TOOL.id);
+        if (pinBtn) {
+          pinBtn.textContent = pinned ? 'Pinned' : 'Pin';
+          pinBtn.setAttribute('aria-pressed', String(pinned));
+        }
+      };
+      syncPin();
+      pinBtn?.addEventListener('click', () => {
+        window.SolviquaStore.togglePin(TOOL);
+        syncPin();
+      });
+    }
+
+    [...(TOOL.steps || []).flatMap((s) => s.controls || []), ...(TOOL.fine_tune || [])].forEach((ctrl) => {
+      if (ctrl.default !== undefined && ctrl.default !== null) state[ctrl.name] = ctrl.default;
+    });
+
+    // Hydrate stateless browser handoff when chaining companion tools on serverless deployments
+    try {
+      const urlHandoff = new URLSearchParams(window.location.search).get('handoff') || '';
+      if (urlHandoff.startsWith('local:')) {
+        const rawLocal = sessionStorage.getItem('solviqua_handoff_' + urlHandoff.slice(6));
+        if (rawLocal) {
+          const h = JSON.parse(rawLocal);
+          if (h.text_payload) {
+            const allCtrls = (TOOL.steps || []).flatMap((s) => s.controls || []);
+            const targetCtrl = allCtrls.find((c) => ['prompt_box', 'text', 'textarea'].includes(c.kind));
+            if (targetCtrl) state[targetCtrl.name] = h.text_payload;
+          }
+          if (h.summary) window.SolviquaToast?.show('Continued from companion', h.summary.slice(0, 90));
+        }
+      }
+    } catch (_e) {}
+
+    tryExampleBtn?.addEventListener('click', () => {
+      const sample = (TOOL.sample_values || [])[0];
+      if (!sample) return;
+      Object.assign(state, sample.values || {});
+      renderStage();
+      window.SolviquaToast?.show('Example loaded', sample.label);
+    });
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function safeHref(raw) {
+      const s = String(raw || '').trim();
+      if (s.startsWith('data:') || s.startsWith('/api/') || s.startsWith('blob:')) return s;
+      return '#';
+    }
+
+    function detectInputKind(raw) {
+      const v = String(raw || '').trim();
+      if (!v) return '';
+      const low = v.toLowerCase();
+      if (low.includes('127.0.0.1') || low.includes('localhost') || low.includes('169.254.169.254')) return 'Private host blocked by SSRF guard';
+      if (low.includes('youtube.com') || low.includes('youtu.be')) return 'YouTube URL';
+      if (/^10\.\d{4,9}\/[-._;()/:a-z0-9]+$/i.test(v) || low.includes('doi.org/')) return 'DOI';
+      if (/\.(pdf|png|jpg|jpeg|webp|mp4|mp3|wav|zip)(\?|$)/i.test(low)) return 'Direct File';
+      if (/^https?:\/\//i.test(v)) return 'Public URL';
+      if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(v)) return 'Domain';
+      return 'Query';
+    }
+
+    function renderControl(ctrl) {
+      const val = state[ctrl.name] ?? ctrl.default ?? '';
+      if (ctrl.kind === 'visual_cards') {
+        return `<fieldset class="space-y-3">
+          <legend class="text-xs font-semibold text-slate-600 dark:text-slate-300">${esc(ctrl.label)}</legend>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            ${(ctrl.options || []).map((opt) => {
+              const active = val === opt.value;
+              return `<button type="button" data-bind="${esc(ctrl.name)}" data-val="${esc(opt.value)}" aria-pressed="${active}"
+                class="sq-pressable text-start sq-r-card p-4 border transition-colors cursor-pointer ${
+                  active
+                    ? 'border-[#2563EB] dark:border-[#60A5FA] bg-[#2563EB]/10 dark:bg-[#2563EB]/18'
+                    : 'sq-well hover:border-[#60A5FA]/60'
+                }">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-display font-bold text-sm text-[#0B1326] dark:text-white">${esc(opt.label)}</span>
+                  <span aria-hidden="true" class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] shrink-0 ${
+                    active ? 'bg-[#2563EB] text-white' : 'border border-slate-400/40 text-transparent'
+                  }">&#10003;</span>
+                </div>
+                <div class="mt-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${esc(opt.description)}</div>
+              </button>`;
+            }).join('')}
+          </div>
+        </fieldset>`;
+      }
+
+      if (ctrl.kind === 'swatch_pills') {
+        return `<fieldset class="space-y-2.5">
+          <legend class="text-xs font-semibold text-slate-600 dark:text-slate-300">${esc(ctrl.label)}</legend>
+          <div class="flex flex-wrap gap-2.5">
+            ${(ctrl.options || []).map((opt) => `
+              <button type="button" data-bind="${esc(ctrl.name)}" data-val="${esc(opt.value)}" aria-pressed="${val === opt.value}"
+                class="sq-pressable flex items-center gap-2 px-3.5 py-2 sq-r-pill border text-xs font-semibold cursor-pointer ${
+                  val === opt.value ? 'border-[#2563EB] dark:border-[#60A5FA] bg-[#2563EB]/12 text-[#0B1326] dark:text-white' : 'sq-well text-slate-700 dark:text-slate-200 hover:border-[#60A5FA]/60'
+                }">
+                <span aria-hidden="true" class="w-3.5 h-3.5 rounded-full ring-1 ring-slate-900/20 dark:ring-white/25" style="background:${esc(opt.swatch || opt.value)}"></span>
+                <span>${esc(opt.label)}</span>
+              </button>
+            `).join('')}
+          </div>
+        </fieldset>`;
+      }
+
+      if (ctrl.kind === 'chip_select' || ctrl.kind === 'toggle_pills') {
+        return `<fieldset class="space-y-2.5">
+          <legend class="text-xs font-semibold text-slate-600 dark:text-slate-300">${esc(ctrl.label)}</legend>
+          <div class="flex flex-wrap gap-2">
+            ${(ctrl.options || []).map((opt) => `
+              <button type="button" data-bind="${esc(ctrl.name)}" data-val="${esc(opt.value)}" aria-pressed="${val === opt.value}"
+                class="sq-pressable px-3.5 py-2 sq-r-pill border text-xs font-semibold cursor-pointer ${
+                  val === opt.value ? 'sq-btn-primary border-transparent' : 'sq-well text-slate-700 dark:text-slate-200 hover:border-[#60A5FA]/60'
+                }">
+                ${esc(opt.label)}
+              </button>
+            `).join('')}
+          </div>
+        </fieldset>`;
+      }
+
+      if (ctrl.kind === 'drop_zone') {
+        return `<div class="space-y-3">
+          <div id="drop-zone" role="button" tabindex="0" aria-label="Drop a file or press Enter to browse files" class="sq-drop-stage sq-r-card p-10 text-center cursor-pointer">
+            <input id="file-input" type="file" accept="${esc(ctrl.accept || '*/*')}" class="hidden" />
+            ${selectedFilePreview ? `<img src="${selectedFilePreview}" alt="Selected file preview" width="240" height="144" class="max-h-36 w-auto h-auto mx-auto mb-4 sq-r-pill border border-slate-400/20 shadow-md" />` : `<div class="w-12 h-12 mx-auto mb-3 sq-r-pill bg-[#2563EB]/10 dark:bg-[#2563EB]/20 flex items-center justify-center" aria-hidden="true"><svg width="22" height="22" class="w-5 h-5 text-[#1D4ED8] dark:text-[#93C5FD]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>`}
+            <div class="font-display text-lg font-bold text-[#0B1326] dark:text-white">${selectedFile ? esc(selectedFile.name) : 'Drop your file here or browse'}</div>
+            <p class="mt-1.5 text-xs text-slate-600 dark:text-slate-400 tabular-nums">${selectedFile ? (selectedFile.size.toLocaleString() + ' bytes staged') : 'Auto-deleted after 60 minutes. Leave empty to test with a studio specimen.'}</p>
+          </div>
+          ${selectedFile ? `<div class="inline-flex items-center gap-2.5 sq-well sq-r-pill px-3.5 py-2 text-xs">
+            <span class="font-mono font-semibold text-[#0B1326] dark:text-white truncate max-w-xs">${esc(selectedFile.name)}</span>
+            <span class="font-mono tabular-nums text-slate-500 dark:text-slate-400">${selectedFile.size.toLocaleString()} B</span>
+            <button type="button" id="clear-file-btn" aria-label="Remove staged file" class="p-1 rounded-md text-slate-500 hover:text-red-600 dark:hover:text-red-300 cursor-pointer">&times;</button>
+          </div>` : ''}
+        </div>`;
+      }
+
+      if (ctrl.kind === 'spotlight_input') {
+        const detected = detectInputKind(val);
+        return `<div class="space-y-2.5">
+          <div class="sq-well sq-r-card flex items-center gap-2 px-4">
+            <label for="field-${esc(ctrl.name)}" class="sr-only">${esc(ctrl.label)}</label>
+            <input id="field-${esc(ctrl.name)}" data-input="${esc(ctrl.name)}" type="text" value="${esc(val)}" placeholder="${esc(ctrl.placeholder || 'https://example.com')}"
+              class="flex-1 bg-transparent py-4 text-base text-[#0B1326] dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none" />
+            <span id="spotlight-badge" role="status" aria-live="polite" class="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#2563EB]/12 text-[#1D4ED8] dark:text-[#93C5FD] shrink-0 ${detected ? '' : 'hidden'}">${esc(detected)}</span>
+          </div>
+        </div>`;
+      }
+
+      if (ctrl.kind === 'color_picker') {
+        return `<label class="flex items-center justify-between gap-3 sq-well sq-r-pill px-4 py-3">
+          <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">${esc(ctrl.label)}</span>
+          <span class="flex items-center gap-2.5">
+            <span class="font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">${esc(val)}</span>
+            <input data-input="${esc(ctrl.name)}" type="color" value="${esc(val || '#2563EB')}" class="w-8 h-8 rounded-lg cursor-pointer border-0 bg-transparent" />
+          </span>
+        </label>`;
+      }
+
+      if (ctrl.kind === 'slider') {
+        return `<label class="block space-y-2">
+          <div class="flex justify-between text-xs"><span class="font-semibold text-slate-700 dark:text-slate-200">${esc(ctrl.label)}</span><span class="font-mono tabular-nums text-[#1D4ED8] dark:text-[#93C5FD]">${esc(val)}${esc(ctrl.unit || '')}</span></div>
+          <input data-input="${esc(ctrl.name)}" type="range" min="${ctrl.min_value ?? 0}" max="${ctrl.max_value ?? 100}" step="${ctrl.step ?? 1}" value="${esc(val)}" class="w-full accent-[#2563EB]" />
+        </label>`;
+      }
+
+      if (ctrl.kind === 'prompt_box') {
+        return `<label class="block space-y-1.5">
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">${esc(ctrl.label)}</span>
+          <textarea data-input="${esc(ctrl.name)}" rows="3" placeholder="${esc(ctrl.placeholder || '')}" class="w-full sq-well sq-r-pill px-4 py-3 text-sm text-[#0B1326] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]">${esc(val)}</textarea>
+        </label>`;
+      }
+
+      return `<label class="block space-y-1.5">
+        <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">${esc(ctrl.label)}</span>
+        <input data-input="${esc(ctrl.name)}" type="text" value="${esc(val)}" placeholder="${esc(ctrl.placeholder || '')}" class="w-full sq-well sq-r-pill px-4 py-2.5 text-sm text-[#0B1326] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
+      </label>`;
+    }
+
+    function renderWorkbenchPreview(allControls) {
+      return `<div class="sq-well sq-r-card p-5 space-y-4">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-[#0B1326] dark:text-white">Live Preview</span>
+          <span class="font-mono text-[#1D4ED8] dark:text-[#93C5FD]">Instant Sync</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${allControls.map((c) => {
+            const v = state[c.name] ?? c.default ?? '—';
+            const isColor = typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+            return `<div class="sq-glass sq-r-pill p-3">
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">${esc(c.label)}</div>
+              <div class="mt-1 flex items-center gap-2 font-mono text-xs font-semibold text-[#0B1326] dark:text-white truncate">
+                ${isColor ? `<span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${esc(v)}"></span>` : ''}
+                <span class="truncate">${esc(v)}${esc(c.unit || '')}</span>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+
+    function renderStage() {
+      const samplePills = (TOOL.ui_mode === 'spotlight_bar' && (TOOL.sample_values || []).length)
+        ? `<div class="flex flex-wrap items-center gap-2 mb-5">
+            ${TOOL.sample_values.map((s, idx) => `<button type="button" data-sample="${idx}" class="sq-pressable sq-well px-3 py-1.5 sq-r-pill text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-[#60A5FA]/60 cursor-pointer">${esc(s.label)}</button>`).join('')}
+          </div>`
+        : '';
+
+      let bodyHtml = '';
+      if (TOOL.ui_mode === 'guided_wizard') {
+        const step = TOOL.steps[activeStep] || TOOL.steps[0];
+        bodyHtml = `
+          <div id="wizard-step-rail" class="sq-segmented flex-wrap mb-7" role="tablist" aria-label="Workspace steps">
+            <span class="sq-glide-indicator" aria-hidden="true"></span>
+            ${TOOL.steps.map((s, idx) => `
+              <button type="button" role="tab" aria-selected="${idx === activeStep}" data-step="${idx}" class="sq-segmented-btn px-3.5 py-2 text-xs font-semibold cursor-pointer whitespace-nowrap text-slate-600 dark:text-slate-300">
+                ${idx + 1}. ${esc(s.title)}
+              </button>
+            `).join('')}
+          </div>
+          <div class="sq-panel-fade space-y-5">
+            <div>
+              <h2 class="font-display text-xl font-bold text-[#0B1326] dark:text-white">${esc(step.title)}</h2>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${esc(step.subtitle)}</p>
+            </div>
+            ${step.controls.map(renderControl).join('')}
+          </div>
+          <div class="mt-8 flex items-center justify-between pt-5 border-t border-slate-900/8 dark:border-slate-400/14">
+            <button type="button" id="prev-step" class="sq-pressable sq-well px-4 py-2 sq-r-pill text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer ${activeStep === 0 ? 'invisible' : ''}">Back</button>
+            ${activeStep < TOOL.steps.length - 1
+              ? `<button type="button" id="next-step" class="sq-pressable sq-btn-primary px-5 py-2.5 sq-r-pill text-sm font-semibold cursor-pointer">Continue <span aria-hidden="true" class="rtl-flip inline-block">&rarr;</span></button>`
+              : `<button type="button" id="run-tool-btn" class="sq-pressable sq-btn-primary px-6 py-2.5 sq-r-pill text-sm font-semibold cursor-pointer">${esc(TOOL.cta_label)}</button>`
+            }
+          </div>`;
+      } else if (TOOL.ui_mode === 'live_workbench') {
+        const allControls = (TOOL.steps || []).flatMap((s) => s.controls || []);
+        bodyHtml = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div class="space-y-4">
+              ${allControls.map(renderControl).join('')}
+              <button type="button" id="run-tool-btn" class="sq-pressable sq-btn-primary w-full px-6 py-3 sq-r-pill text-sm font-semibold cursor-pointer">${esc(TOOL.cta_label)}</button>
+            </div>
+            ${renderWorkbenchPreview(allControls)}
+          </div>`;
+      } else {
+        const allControls = (TOOL.steps || []).flatMap((s) => s.controls || []);
+        bodyHtml = `
+          <div class="space-y-5">
+            ${allControls.map(renderControl).join('')}
+          </div>
+          <div class="mt-7 flex justify-end">
+            <button type="button" id="run-tool-btn" class="sq-pressable sq-btn-primary px-6 py-3 sq-r-pill text-sm font-semibold cursor-pointer">${esc(TOOL.cta_label)}</button>
+          </div>`;
+      }
+
+      const fineTuneHtml = (TOOL.fine_tune || []).length
+        ? `<details class="mt-6 pt-5 border-t border-slate-900/8 dark:border-slate-400/14">
+            <summary class="cursor-pointer text-xs font-semibold text-slate-700 dark:text-slate-200">Fine-Tune Options</summary>
+            <div class="mt-4 sq-well sq-r-card p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">${TOOL.fine_tune.map(renderControl).join('')}</div>
+          </details>`
+        : '';
+
+      stageEl.innerHTML = samplePills + bodyHtml + fineTuneHtml;
+
+      const stepRail = document.getElementById('wizard-step-rail');
+      if (stepRail) {
+        const activeTab = stepRail.querySelector('[aria-selected="true"]');
+        if (activeTab) window.SolviquaGlide?.sync(stepRail, activeTab);
+      }
+
+      stageEl.querySelectorAll('[data-bind]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state[btn.dataset.bind] = btn.dataset.val;
+          renderStage();
+        });
+      });
+
+      stageEl.querySelectorAll('[data-input]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          state[inp.dataset.input] = inp.value;
+          const badgeEl = document.getElementById('spotlight-badge');
+          if (badgeEl && inp.id === 'field-' + inp.dataset.input) {
+            const txt = detectInputKind(inp.value);
+            badgeEl.textContent = txt;
+            badgeEl.classList.toggle('hidden', !txt);
+          }
+        });
+      });
+
+      stageEl.querySelectorAll('[data-sample]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sample = TOOL.sample_values[Number(btn.dataset.sample)];
+          Object.assign(state, sample.values || {});
+          renderStage();
+          window.SolviquaToast?.show('Example loaded', sample.label);
+        });
+      });
+
+      stageEl.querySelectorAll('[data-step]').forEach((btn) => {
+        btn.addEventListener('click', () => { activeStep = Number(btn.dataset.step); renderStage(); });
+      });
+      document.getElementById('prev-step')?.addEventListener('click', () => { activeStep = Math.max(0, activeStep - 1); renderStage(); });
+      document.getElementById('next-step')?.addEventListener('click', () => { activeStep = Math.min(TOOL.steps.length - 1, activeStep + 1); renderStage(); });
+      document.getElementById('run-tool-btn')?.addEventListener('click', startJob);
+      document.getElementById('clear-file-btn')?.addEventListener('click', () => {
+        selectedFile = null;
+        selectedFilePreview = '';
+        renderStage();
+      });
+
+      const dz = document.getElementById('drop-zone');
+      const fi = document.getElementById('file-input');
+      const loadFile = (f) => {
+        selectedFile = f;
+        selectedFilePreview = '';
+        if (f && f.type && f.type.startsWith('image/')) {
+          const r = new FileReader();
+          r.onload = () => { selectedFilePreview = String(r.result || ''); renderStage(); };
+          r.readAsDataURL(f);
+        } else {
+          renderStage();
+        }
+      };
+      if (dz && fi) {
+        dz.addEventListener('click', () => fi.click());
+        dz.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); }
+        });
+        dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('is-dragover'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('is-dragover'));
+        dz.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dz.classList.remove('is-dragover');
+          if (e.dataTransfer?.files?.[0]) loadFile(e.dataTransfer.files[0]);
+        });
+        fi.addEventListener('change', () => { if (fi.files?.[0]) loadFile(fi.files[0]); });
+      }
+    }
+
+    function closeLightbox() {
+      document.getElementById('sq-lightbox')?.classList.add('hidden');
+      window.SolviquaFocusTrap?.deactivate();
+    }
+
+    function renderResult(snap) {
+      telemetryEl.classList.add('hidden');
+      resultEl.classList.remove('hidden');
+
+      if (snap.status === 'failed' || snap.status === 'cancelled') {
+        const err = snap.error || { message: 'This run did not complete.', hint: 'Adjust your input and try again.' };
+        resultEl.innerHTML = `
+          <div role="alert" class="sq-well sq-r-card p-6 space-y-3 border-amber-500/40">
+            <h2 class="font-display text-lg font-bold text-[#0B1326] dark:text-white">${esc(err.message)}</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${esc(err.hint)}</p>
+            <button type="button" id="assist-fix-btn" class="sq-pressable sq-btn-primary px-4 py-2 sq-r-pill text-xs font-semibold cursor-pointer">Fix with Assist</button>
+          </div>`;
+        document.getElementById('assist-fix-btn')?.addEventListener('click', (e) => {
+          window.SolviquaAssist.open(`${err.code || 'ERROR'}: ${err.message}`, e.currentTarget);
+        });
+        return;
+      }
+
+      const res = snap.result || {};
+      const metrics = res.metrics || [];
+      const origM = metrics.find((m) => /original|input/i.test(m.label || ''));
+      const optM = metrics.find((m) => /optimized|output|compressed|final/i.test(m.label || ''));
+      const savM = metrics.find((m) => /saving|reduction|smaller/i.test(m.label || ''));
+      const summaryPill = origM && optM
+        ? `<span class="px-2.5 py-0.5 rounded-lg bg-[#2563EB]/12 text-[#1D4ED8] dark:text-[#93C5FD]">${esc(origM.value)} &rarr; ${esc(optM.value)}${savM ? ' · ' + esc(savM.value) : ''}</span>`
+        : '';
+
+      const metricsHtml = metrics.length
+        ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${metrics.map((m) => `
+            <div class="sq-well sq-r-pill p-3.5">
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">${esc(m.label)}</div>
+              <div class="mt-1 font-mono text-sm font-semibold tabular-nums text-[#0B1326] dark:text-white">${esc(m.value)}</div>
+            </div>`).join('')}</div>`
+        : '';
+
+      let previewHtml = '';
+      if (res.preview_kind === 'html' && res.preview_html) {
+        previewHtml = `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Sandboxed Live Preview</span>
+              <div id="vp-segmented" class="sq-segmented text-xs font-semibold" role="group" aria-label="Preview device">
+                <span class="sq-glide-indicator" aria-hidden="true"></span>
+                <button type="button" data-vp="desktop" aria-pressed="true" class="vp-btn sq-segmented-btn px-3 py-1 text-slate-600 dark:text-slate-300 cursor-pointer">Desktop</button>
+                <button type="button" data-vp="mobile" aria-pressed="false" class="vp-btn sq-segmented-btn px-3 py-1 text-slate-600 dark:text-slate-300 cursor-pointer">Mobile</button>
+              </div>
+            </div>
+            <div class="flex justify-center sq-well sq-r-card p-3">
+              <iframe id="sq-live-iframe" title="Sandboxed live preview" sandbox="allow-same-origin" class="w-full h-[460px] sq-r-pill border border-slate-300/60 dark:border-slate-400/20 bg-white transition-all duration-300" srcdoc="${esc(res.preview_html)}"></iframe>
+            </div>
+          </div>`;
+      } else if (res.preview_kind === 'svg' && res.preview_svg) {
+        const uri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(res.preview_svg)}`;
+        previewHtml = `<div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Vector Preview</span>
+            <div id="svg-bg-toggle" class="sq-segmented text-[11px] font-semibold" role="group" aria-label="Checkerboard surface">
+              <span class="sq-glide-indicator" aria-hidden="true"></span>
+              <button type="button" data-svgbg="dark" aria-pressed="true" class="sq-segmented-btn px-2.5 py-1 text-slate-600 dark:text-slate-300 cursor-pointer">Dark</button>
+              <button type="button" data-svgbg="light" aria-pressed="false" class="sq-segmented-btn px-2.5 py-1 text-slate-600 dark:text-slate-300 cursor-pointer">Light</button>
+            </div>
+          </div>
+          <div id="svg-checker-stage" class="sq-r-card border border-slate-900/10 dark:border-slate-400/15 p-6 sq-checker-dark flex justify-center">
+            <button type="button" data-lightbox="${uri}" class="cursor-zoom-in sq-r-pill"><img src="${uri}" alt="Generated vector preview" width="640" height="320" class="max-h-80 w-auto h-auto sq-r-pill" /></button>
+          </div>
+        </div>`;
+      } else if (res.preview_kind === 'image' && res.preview_data_uri) {
+        previewHtml = `<div class="sq-well sq-r-card p-5 flex justify-center"><button type="button" data-lightbox="${res.preview_data_uri}" class="cursor-zoom-in sq-r-pill"><img src="${res.preview_data_uri}" alt="Processed result preview" width="640" height="384" class="max-h-96 w-auto h-auto sq-r-pill" /></button></div>`;
+      } else if (res.preview_kind === 'video' && res.preview_data_uri) {
+        previewHtml = `<div class="sq-r-card border border-slate-900/10 dark:border-slate-400/15 p-4 bg-[#060C1A]"><video controls class="w-full max-h-96 sq-r-pill" src="${res.preview_data_uri}"></video></div>`;
+      } else if (res.preview_kind === 'audio' && res.preview_data_uri) {
+        previewHtml = `<div class="sq-well sq-r-card p-5"><audio controls class="w-full" src="${res.preview_data_uri}"></audio></div>`;
+      } else if (res.markdown) {
+        previewHtml = `<div class="sq-well sq-r-card overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-900/8 dark:border-slate-400/14 flex justify-between items-center text-xs">
+            <span class="font-mono text-slate-600 dark:text-slate-300">Report</span>
+            <button type="button" id="copy-md-btn" class="font-semibold text-[#1D4ED8] dark:text-[#93C5FD] cursor-pointer">Copy</button>
+          </div>
+          <pre dir="ltr" class="p-4 text-xs font-mono text-left overflow-x-auto whitespace-pre-wrap text-slate-800 dark:text-slate-200">${esc(res.markdown)}</pre>
+        </div>`;
+      }
+
+      const codeHtml = res.code
+        ? `<div class="sq-well sq-r-card overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-slate-900/8 dark:border-slate-400/14 flex justify-between items-center text-xs">
+              <span class="font-mono text-slate-600 dark:text-slate-300">Code</span>
+              <button type="button" id="copy-code-btn" class="font-semibold text-[#1D4ED8] dark:text-[#93C5FD] cursor-pointer">Copy</button>
+            </div>
+            <pre dir="ltr" class="p-4 text-xs font-mono text-left overflow-x-auto max-h-72 text-slate-800 dark:text-slate-200">${esc(res.code)}</pre>
+          </div>`
+        : '';
+
+      const downloadsHtml = (snap.artifacts || []).map((a) => {
+        const href = safeHref(a.data_uri || a.download_url);
+        return `
+        <a href="${esc(href)}" download="${esc(a.filename)}" data-download-label="${esc(a.label)}" class="sq-dl-btn sq-pressable sq-btn-primary px-4 py-2.5 sq-r-pill text-xs font-semibold whitespace-nowrap">
+          Download ${esc(a.label)} (${Number(a.size_bytes || 0).toLocaleString()} B)
+        </a>`;
+      }).join('');
+
+      resultEl.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-mono tabular-nums">
+              <span class="text-emerald-700 dark:text-emerald-300">Done in ${((snap.elapsed_ms || 0) / 1000).toFixed(2)}s</span>
+              ${summaryPill}
+            </div>
+            <h2 class="mt-1.5 font-display text-xl font-bold text-[#0B1326] dark:text-white">${esc(res.summary || 'Result Ready')}</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">${downloadsHtml}</div>
+        </div>
+        ${metricsHtml}
+        ${previewHtml}
+        ${codeHtml}`;
+
+      const vpWrap = document.getElementById('vp-segmented');
+      if (vpWrap) {
+        const vpBtns = vpWrap.querySelectorAll('.vp-btn');
+        vpBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const frame = document.getElementById('sq-live-iframe');
+            if (frame) frame.style.width = btn.dataset.vp === 'mobile' ? '390px' : '100%';
+            vpBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+            window.SolviquaGlide?.sync(vpWrap, btn);
+          });
+        });
+        if (vpBtns[0]) window.SolviquaGlide?.sync(vpWrap, vpBtns[0]);
+      }
+
+      const svgBgWrap = document.getElementById('svg-bg-toggle');
+      const svgStage = document.getElementById('svg-checker-stage');
+      if (svgBgWrap && svgStage) {
+        const bgBtns = svgBgWrap.querySelectorAll('[data-svgbg]');
+        bgBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const isLight = btn.dataset.svgbg === 'light';
+            svgStage.classList.toggle('sq-checker-light', isLight);
+            svgStage.classList.toggle('sq-checker-dark', !isLight);
+            bgBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+            window.SolviquaGlide?.sync(svgBgWrap, btn);
+          });
+        });
+        if (bgBtns[0]) window.SolviquaGlide?.sync(svgBgWrap, bgBtns[0]);
+      }
+
+      resultEl.querySelectorAll('[data-lightbox]').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          const lb = document.getElementById('sq-lightbox');
+          const lbImg = document.getElementById('sq-lightbox-img');
+          if (lb && lbImg) {
+            lbImg.src = trigger.dataset.lightbox;
+            lb.classList.remove('hidden');
+            window.SolviquaFocusTrap?.activate(lb, trigger, closeLightbox);
+          }
+        });
+      });
+
+      document.getElementById('copy-code-btn')?.addEventListener('click', () => {
+        navigator.clipboard?.writeText(String(res.code || ''));
+        window.SolviquaToast?.show('Copied', 'Code copied to clipboard.');
+      });
+      document.getElementById('copy-md-btn')?.addEventListener('click', () => {
+        navigator.clipboard?.writeText(String(res.markdown || ''));
+        window.SolviquaToast?.show('Copied', 'Report copied to clipboard.');
+      });
+      resultEl.querySelectorAll('.sq-dl-btn').forEach((a) => {
+        a.addEventListener('click', () => window.SolviquaToast?.show('Download started', a.dataset.downloadLabel || 'File'));
+      });
+
+      if (handoffBar) handoffBar.classList.remove('hidden');
+    }
+
+    document.getElementById('sq-lightbox-close')?.addEventListener('click', closeLightbox);
+    document.getElementById('sq-lightbox')?.addEventListener('click', (e) => {
+      if (e.target.id === 'sq-lightbox') closeLightbox();
+    });
+
+    async function startJob() {
+      if (activeSource) { activeSource.close(); activeSource = null; }
+      resultEl.classList.add('hidden');
+      handoffBar?.classList.add('hidden');
+      lastCompletedSnap = null;
+
+      const runtime = window.SOLVIQUA_RUNTIME || { mode: 'container', maxUploadMb: 500, heavyWorker: false };
+
+      // 1. Zero-Upload Browser Canvas Engine for Image Studio on Vercel or files > 4 MB
+      if (
+        selectedFile &&
+        window.SolviquaCanvasEngine &&
+        window.SolviquaCanvasEngine.canHandle(TOOL.id, TOOL.category, selectedFile) &&
+        (runtime.mode === 'serverless' || selectedFile.size > 4 * 1024 * 1024)
+      ) {
+        try {
+          window.SolviquaPrism?.update({
+            status: 'running',
+            progress: 45,
+            stage_label: 'Processing locally in Browser Canvas',
+            tip: 'Zero bytes uploaded — running at native resolution on your device.',
+          });
+          const canvasSnap = await window.SolviquaCanvasEngine.process(TOOL.id, state, selectedFile);
+          activeJobId = canvasSnap.id;
+          lastCompletedSnap = canvasSnap;
+          renderResult(canvasSnap);
+          return;
+        } catch (canvasErr) {
+          // Fall through to server if browser cannot decode exotic image format
+        }
+      }
+
+      // 2. Friendly client-side 4.2 MB guard on serverless deployments without a heavy worker
+      const maxBytes = Math.floor((Number(runtime.maxUploadMb) || 4.2) * 1024 * 1024);
+      if (runtime.mode === 'serverless' && selectedFile && !runtime.heavyWorker && selectedFile.size > maxBytes) {
+        const sizeMb = (selectedFile.size / (1024 * 1024)).toFixed(2);
+        renderResult({
+          status: 'failed',
+          error: {
+            code: 'PAYLOAD_TOO_LARGE',
+            message: `This file (${sizeMb} MB) exceeds the ${runtime.maxUploadMb} MB serverless upload limit.`,
+            hint: 'Choose a smaller file, use a standard PNG/JPG/WebP image for zero-upload Browser Canvas processing, or self-host via Docker for files up to 500 MB.',
+          },
+        });
+        return;
+      }
+
+      // 3. Submit request (supports both stateless HTTP 200 serverless & async HTTP 202 SSE container modes)
+      window.SolviquaPrism?.update({
+        status: 'running',
+        progress: 18,
+        stage_label: runtime.mode === 'serverless' ? 'Running serverless workspace…' : 'Starting local engine…',
+        tip: runtime.mode === 'serverless' ? 'Executing in stateless mode with inline artifact delivery.' : 'Connecting to real-time SSE telemetry stream.',
+      });
+
+      let res;
+      try {
+        if (TOOL.ui_mode === 'drop_canvas' || selectedFile) {
+          const fd = new FormData();
+          Object.entries(state).forEach(([k, v]) => fd.append(k, String(v ?? '')));
+          if (selectedFile) fd.append('file', selectedFile);
+          res = await fetch(`/api/tool/${TOOL.id}/run`, { method: 'POST', body: fd });
+        } else {
+          res = await fetch(`/api/tool/${TOOL.id}/run`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state),
+          });
+        }
+      } catch (_netErr) {
+        renderResult({
+          status: 'failed',
+          error: {
+            code: 'NETWORK_ERROR',
+            message: 'Unable to reach the Solviqua runtime.',
+            hint: 'Check your connection and retry.',
+          },
+        });
+        return;
+      }
+
+      let data = {};
+      try {
+        data = await res.json();
+      } catch (_parseErr) {
+        renderResult({
+          status: 'failed',
+          error: {
+            code: `HTTP_${res.status}`,
+            message: `Server returned an unexpected response (HTTP ${res.status}).`,
+            hint: res.status === 413 ? 'Your upload exceeded the serverless payload limit. Try a smaller file.' : 'Retry or inspect your input values.',
+          },
+        });
+        return;
+      }
+
+      // Structured 4xx/5xx error returned directly
+      if (!res.ok && data.status !== 'completed') {
+        renderResult({
+          status: 'failed',
+          error: data.error || {
+            code: `HTTP_${res.status}`,
+            message: data.detail || `Execution failed (HTTP ${res.status}).`,
+            hint: 'Adjust your input and try again.',
+          },
+        });
+        return;
+      }
+
+      // Stateless Vercel Serverless synchronous completion (HTTP 200 with full result + inline data_uri)
+      if (['completed', 'failed', 'cancelled'].includes(data.status) && (data.result || data.error)) {
+        activeJobId = data.id || data.job_id || null;
+        lastCompletedSnap = data;
+        renderResult(data);
+        return;
+      }
+
+      // Local / Docker Container Async SSE mode (HTTP 202)
+      activeJobId = data.job_id || data.id;
+      try {
+        const es = new EventSource(data.stream_url);
+        activeSource = es;
+        const onMsg = (ev) => {
+          const snap = JSON.parse(ev.data);
+          window.SolviquaPrism?.update(snap);
+          if (['completed', 'failed', 'cancelled'].includes(snap.status)) {
+            es.close();
+            activeSource = null;
+            lastCompletedSnap = snap;
+            renderResult(snap);
+          }
+        };
+        ['snapshot', 'started', 'stage_plan', 'progress', 'completed', 'failed', 'cancelled'].forEach((evt) => es.addEventListener(evt, onMsg));
+        es.onerror = async () => {
+          es.close();
+          if (!data.poll_url) return;
+          const poll = await fetch(data.poll_url).then((r) => r.json());
+          window.SolviquaPrism?.update(poll);
+          if (['completed', 'failed', 'cancelled'].includes(poll.status)) {
+            lastCompletedSnap = poll;
+            renderResult(poll);
+          }
+        };
+      } catch (_err) {
+        if (data.poll_url) {
+          const poll = await fetch(data.poll_url).then((r) => r.json());
+          lastCompletedSnap = poll;
+          renderResult(poll);
+        }
+      }
+    }
+
+    document.getElementById('cancel-job-btn')?.addEventListener('click', async () => {
+      if (!activeJobId || String(activeJobId).startsWith('canvas-')) return;
+      await fetch(`/api/job/${activeJobId}/cancel`, { method: 'POST' });
+    });
+
+    document.querySelectorAll('.handoff-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const targetId = btn.dataset.companion;
+        if (!targetId) return;
+        const runtime = window.SOLVIQUA_RUNTIME || { mode: 'container' };
+
+        // Stateless serverless / Browser Canvas handoff via sessionStorage (zero server-state 404s)
+        if (runtime.mode === 'serverless' || !activeJobId || String(activeJobId).startsWith('canvas-')) {
+          try {
+            const key = Date.now().toString(36);
+            const res = lastCompletedSnap?.result || {};
+            sessionStorage.setItem(
+              'solviqua_handoff_' + key,
+              JSON.stringify({
+                source_tool_id: TOOL.id,
+                summary: String(res.summary || ''),
+                text_payload: String(res.code || res.markdown || '').slice(0, 120000),
+              })
+            );
+            window.location.href = `/tool/${encodeURIComponent(targetId)}?handoff=local:${key}`;
+            return;
+          } catch (_e) {
+            window.location.href = `/tool/${encodeURIComponent(targetId)}`;
+            return;
+          }
+        }
+
+        const resp = await fetch(`/api/job/${activeJobId}/handoff`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target_tool_id: targetId }),
+        });
+        const data = await resp.json();
+        if (data.redirect_url) window.location.href = data.redirect_url;
+      });
+    });
+
+    renderStage();
+  });
+</script>
+{% endblock %}

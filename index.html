@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Solviqua — 600 Self-Hosted Interactive Utility Tools</title>
+    <meta name="description" content="Run 600 interactive utility tools across 30 categories with live SSE telemetry, instant handoff, PWA offline support, and zero tracking." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://solviqua.vercel.app/" />
+    <meta property="og:site_name" content="Solviqua" />
+    <meta property="og:url" content="https://solviqua.vercel.app/" />
+    <meta property="og:title" content="Solviqua — 600 Self-Hosted Interactive Utility Tools" />
+    <meta property="og:description" content="Run 600 interactive utility tools across 30 categories with live SSE telemetry, instant handoff, PWA offline support, and zero tracking." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og-card.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Solviqua — 600 Self-Hosted Interactive Utility Tools" />
+    <meta name="twitter:description" content="Run 600 interactive utility tools across 30 categories with live SSE telemetry, instant handoff, PWA offline support, and zero tracking." />
+    <meta name="twitter:image" content="/og-card.png" />
+    <meta name="theme-color" content="#060C1A" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Solviqua" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script type="application/ld+json" data-solviqua-seo="jsonld">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Solviqua",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Run 600 interactive utility tools across 30 categories with live SSE telemetry, instant handoff, PWA offline support, and zero tracking."
+      }
+    </script>
+    <script type="application/ld+json" data-solviqua-seo="jsonld">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Solviqua",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    </script>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('solviqua_theme');
+          var isDark = t ? t === 'dark' : true;
+          document.documentElement.classList.toggle('dark', isDark);
+          var metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) metaTheme.setAttribute('content', isDark ? '#060C1A' : '#F6F8FC');
+          var l = localStorage.getItem('solviqua_lang') || 'en';
+          document.documentElement.lang = l;
+          document.documentElement.dir = (l === 'ar' || l === 'ur') ? 'rtl' : 'ltr';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F6F8FC] dark:bg-[#060C1A] text-[#0B1326] dark:text-slate-100 antialiased selection:bg-[#2563EB]/30 selection:text-white">
+    <div id="solviqua-preloader" aria-hidden="true">
+      <div class="preloader-bar"></div>
+    </div>
+    <div id="root"></div>
+    <script>
+      window.addEventListener('DOMContentLoaded', function () {
+        var el = document.getElementById('solviqua-preloader');
+        if (el) {
+          el.classList.add('is-done');
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 200);
+        }
+      });
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

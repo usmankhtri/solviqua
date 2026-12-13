@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="sq-hero-atmosphere pt-14 sm:pt-20 pb-20">
+  <div class="max-w-6xl mx-auto px-6">
+    <nav aria-label="Breadcrumb" class="text-xs text-slate-600 dark:text-slate-400 mb-6 flex items-center gap-2">
+      <a href="/" class="hover:text-[#0B1326] dark:hover:text-white transition-colors">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/categories" class="hover:text-[#0B1326] dark:hover:text-white transition-colors">Categories</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page" class="text-[#0B1326] dark:text-white font-semibold">{{ category.name }}</span>
+    </nav>
+
+    <div class="pb-8 border-b border-slate-900/8 dark:border-slate-400/14 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div class="max-w-2xl">
+        <p class="text-xs font-mono text-[#1D4ED8] dark:text-[#93C5FD] tabular-nums">{{ tools|length }} Workspaces</p>
+        <h1 class="mt-2 font-display text-3xl sm:text-5xl font-extrabold text-[#0B1326] dark:text-white">{{ category.name }}</h1>
+        <p class="mt-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed">{{ category.description }}</p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+        <div class="relative w-full sm:w-68">
+          <svg width="15" height="15" class="w-4 h-4 text-slate-500 dark:text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <label for="cat-tool-filter" class="sr-only">Filter tools in {{ category.name }}</label>
+          <input id="cat-tool-filter" type="search" placeholder="Filter {{ tools|length }} tools…" class="w-full sq-glass sq-r-pill ps-10 pe-4 py-2.5 text-sm text-[#0B1326] dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
+        </div>
+
+        <div id="cat-tool-view-toggle" class="sq-segmented text-xs font-semibold self-start sm:self-auto" role="group" aria-label="View layout">
+          <span class="sq-glide-indicator" aria-hidden="true"></span>
+          <button type="button" data-view="grid" aria-pressed="true" class="sq-segmented-btn px-3.5 py-1.5 text-slate-600 dark:text-slate-300 cursor-pointer whitespace-nowrap">Grid</button>
+          <button type="button" data-view="list" aria-pressed="false" class="sq-segmented-btn px-3.5 py-1.5 text-slate-600 dark:text-slate-300 cursor-pointer whitespace-nowrap">List</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="cat-tool-grid" class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5">
+      {% for tool in tools %}
+      <a href="/tool/{{ tool.id }}" data-tool-search="{{ (tool.name ~ ' ' ~ tool.short_pitch ~ ' ' ~ (tool.keywords|join(' ')))|lower }}" class="cat-tool-card spotlight-card sq-r-card p-6 sm:p-7 block">
+        <div class="flex items-start gap-4 min-w-0 flex-1">
+          <span class="w-9 h-9 sq-r-pill sq-well flex items-center justify-center text-[#1D4ED8] dark:text-[#93C5FD] shrink-0 mt-0.5" aria-hidden="true">
+            <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg>
+          </span>
+          <div class="min-w-0 flex-1">
+            <h2 class="font-display text-lg font-bold text-[#0B1326] dark:text-white">{{ tool.name }}</h2>
+            <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">{{ tool.short_pitch }}</p>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('cat-tool-filter')?.addEventListener('input', function (e) {
+      var q = (e.target.value || '').trim().toLowerCase();
+      document.querySelectorAll('.cat-tool-card').forEach(function (card) {
+        var hay = card.getAttribute('data-tool-search') || '';
+        card.classList.toggle('hidden', Boolean(q) && !hay.includes(q));
+      });
+    });
+
+    var grid = document.getElementById('cat-tool-grid');
+    var viewWrap = document.getElementById('cat-tool-view-toggle');
+    if (viewWrap && grid) {
+      var viewBtns = viewWrap.querySelectorAll('[data-view]');
+      viewBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var isList = btn.dataset.view === 'list';
+          grid.classList.toggle('sq-list-grid', isList);
+          viewBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+          window.SolviquaGlide?.sync(viewWrap, btn);
+        });
+      });
+      if (viewBtns[0]) window.SolviquaGlide?.sync(viewWrap, viewBtns[0]);
+    }
+  });
+</script>
+{% endblock %}
