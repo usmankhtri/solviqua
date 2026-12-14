@@ -1,5 +1,14 @@
-# Solviqua Full Self-Hosted / Docker / Heavy Worker Dependencies
+# Solviqua Full Self-Hosted / Docker / Cloud Run Heavy Worker Dependencies
 -r requirements.txt
+PyMuPDF
+pymupdf4llm
+pymupdf-layout
+pikepdf
+onnxruntime
+numpy
+networkx
+protobuf
+flatbuffers
 playwright
 imageio-ffmpeg
 yt-dlp[default]

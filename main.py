@@ -65,6 +65,11 @@ HEAVY_PROXY_TOOLS = frozenset(
         "universal_public_video_downloader",
         "audio_track_extractor",
         "pdf_ocr_text_extractor",
+        "scan_5engine_pdf_compressor",
+        "searchable_ocr_text_layer",
+        "true_keyword_pii_redactor",
+        "document_metadata_scrubber",
+        "invoice_ocr_line_extractor",
         "ken_burns_reel_studio",
         "vertical_shorts_reframer",
     }

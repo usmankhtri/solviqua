@@ -1,4 +1,4 @@
-# Solviqua Lean Production Dependencies (Vercel Serverless < 500 MB bundle)
+# Solviqua Lean Production Dependencies (Vercel Serverless < 300 MB uncompressed)
 fastapi
 uvicorn[standard]
 pydantic
@@ -8,7 +8,9 @@ aiofiles
 beautifulsoup4
 lxml
 requests
-PyMuPDF
 Pillow
 img2pdf
 segno
+pypdf
+python-dotenv
+pyyaml

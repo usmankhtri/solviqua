@@ -31,7 +31,19 @@ os.environ["VERCEL"] = "1"
 os.environ["VERCEL_ENV"] = "production"
 os.environ["SOLVIQUA_BASE_URL"] = "https://solviqua.vercel.app"
 
-BLOCKED_HEAVY_MODULES = frozenset({"playwright", "yt_dlp", "imageio_ffmpeg", "pytesseract"})
+BLOCKED_HEAVY_MODULES = frozenset(
+    {
+        "playwright",
+        "yt_dlp",
+        "imageio_ffmpeg",
+        "pytesseract",
+        "fitz",
+        "pikepdf",
+        "pymupdf4llm",
+        "onnxruntime",
+        "numpy",
+    }
+)
 
 
 class _BlockHeavyImports(MetaPathFinder):
@@ -95,20 +107,37 @@ def verify_deployment_files() -> None:
         for pat in (".venv/", "storage/", "tests/", "Dockerfile", "node_modules/"):
             check(pat in txt, f".vercelignore excludes {pat}")
 
-    # 4. requirements.txt (lean) vs requirements-full.txt
+    # 4. requirements.txt (lean < 300 MB) vs requirements-full.txt & .python-version
+    pyver = ROOT / ".python-version"
+    check(pyver.is_file() and pyver.read_text(encoding="utf-8").strip() == "3.12", ".python-version pins Python 3.12")
+
     req_lean = ROOT / "requirements.txt"
     req_full = ROOT / "requirements-full.txt"
     check(req_lean.is_file() and req_full.is_file(), "requirements.txt & requirements-full.txt exist")
     if req_lean.is_file():
         lean_txt = req_lean.read_text(encoding="utf-8").lower()
-        for heavy in ("playwright", "yt-dlp", "imageio-ffmpeg", "pytesseract"):
+        for heavy in (
+            "playwright",
+            "yt-dlp",
+            "imageio-ffmpeg",
+            "pytesseract",
+            "pymupdf",
+            "pymupdf4llm",
+            "pymupdf-layout",
+            "onnxruntime",
+            "numpy",
+            "networkx",
+            "pikepdf",
+            "protobuf",
+            "flatbuffers",
+        ):
             check(heavy not in lean_txt, f"requirements.txt omits heavy dep '{heavy}'")
-        for core_dep in ("fastapi", "uvicorn", "jinja2", "pydantic", "pillow", "pymupdf"):
-            check(core_dep in lean_txt, f"requirements.txt includes core dep '{core_dep}'")
+        for core_dep in ("fastapi", "uvicorn", "jinja2", "pydantic", "pillow", "pypdf", "python-dotenv", "pyyaml"):
+            check(core_dep in lean_txt, f"requirements.txt includes lean dep '{core_dep}'")
     if req_full.is_file():
         full_txt = req_full.read_text(encoding="utf-8").lower()
-        for heavy in ("playwright", "yt-dlp", "imageio-ffmpeg", "pytesseract"):
-            check(heavy in full_txt, f"requirements-full.txt includes optional heavy dep '{heavy}'")
+        for heavy in ("pymupdf", "pymupdf4llm", "pikepdf", "onnxruntime", "playwright", "yt-dlp", "imageio-ffmpeg", "pytesseract"):
+            check(heavy in full_txt, f"requirements-full.txt includes heavy worker dep '{heavy}'")
 
     # 5. Dockerfile & .env.example
     df = ROOT / "Dockerfile"
