@@ -4,267 +4,281 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ page_title }}</title>
-  <meta name="description" content="{{ page_desc }}" />
-  <meta name="robots" content="{{ robots_meta | default('index, follow') }}" />
+  <meta name="description" content="{{ page_description }}" />
+  <meta name="robots" content="index, follow" />
   <link rel="canonical" href="{{ canonical_url }}" />
-
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Solviqua" />
+  <meta property="og:site_name" content="{{ site_name }}" />
   <meta property="og:title" content="{{ page_title }}" />
-  <meta property="og:description" content="{{ page_desc }}" />
+  <meta property="og:description" content="{{ page_description }}" />
   <meta property="og:url" content="{{ canonical_url }}" />
-  <meta property="og:image" content="{{ og_image }}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="{{ origin }}/static/og-solviqua.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Solviqua — Every Studio You Need, in One Calm Workspace" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{{ page_title }}" />
-  <meta name="twitter:description" content="{{ page_desc }}" />
-  <meta name="twitter:image" content="{{ og_image }}" />
-
+  <meta name="twitter:description" content="{{ page_description }}" />
+  <meta name="twitter:image" content="{{ origin }}/static/og-solviqua.png" />
+  <meta name="twitter:image:alt" content="Solviqua — Every Studio You Need, in One Calm Workspace" />
   <meta name="theme-color" content="#060C1A" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Solviqua" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="/static/logo.svg?v={{ asset_version }}" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v={{ asset_version }}" />
-
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <link rel="stylesheet" href="/static/solviqua.min.css?v={{ asset_version }}" />
-
-  {% for ld in json_ld_scripts %}
-  <script type="application/ld+json">{{ ld | safe }}</script>
-  {% endfor %}
-
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  {% if has_min_css %}
+  <link rel="stylesheet" href="/static/solviqua.min.css" />
+  {% else %}
+  <link rel="stylesheet" href="/static/solviqua.css" />
+  {% endif %}
+  <script type="application/ld+json">{{ jsonld_website | safe }}</script>
+  {% block head_extra %}{% endblock %}
   <script>
     (function () {
       try {
-        var savedTheme = localStorage.getItem('solviqua_theme');
-        var isDark = savedTheme ? savedTheme === 'dark' : true;
+        var t = localStorage.getItem('solviqua_theme');
+        var isDark = t ? t === 'dark' : true;
         document.documentElement.classList.toggle('dark', isDark);
-        var metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#060C1A' : '#FBFBFD');
-        var savedLang = localStorage.getItem('solviqua_lang') || 'en';
-        document.documentElement.lang = savedLang;
-        document.documentElement.dir = (savedLang === 'ar' || savedLang === 'ur') ? 'rtl' : 'ltr';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', isDark ? '#060C1A' : '#F8FAFC');
+        var lang = localStorage.getItem('solviqua_lang') || 'en';
+        document.documentElement.lang = lang;
+        document.documentElement.dir = (lang === 'ar' || lang === 'ur') ? 'rtl' : 'ltr';
       } catch (e) {}
-      window.SOLVIQUA_RUNTIME = {
-        mode: "{{ runtime_mode | default('container') }}",
-        maxUploadMb: {{ max_upload_mb | default(500) }},
-        heavyWorker: {{ 'true' if heavy_worker_configured else 'false' }}
-      };
     })();
   </script>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-[#2563EB]/25 selection:text-[#0B1326] dark:selection:text-white">
-  <a href="#main-content" class="sq-skip-link">Skip to main content</a>
-
-  <!-- Instant Non-Blocking Preloader -->
-  <div id="solviqua-preloader" aria-hidden="true">
-    <div class="preloader-bar"></div>
-  </div>
-
-  <!-- Razor-Thin 56px Apple Frosted-Glass Navigation (Max 4 Elements) -->
-  <header class="sticky top-0 z-40 sq-apple-nav">
-    <div class="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
-      <!-- 1. Start: Brand Logo + Wordmark -->
-      <a href="/" class="flex items-center gap-2.5 font-display text-base font-bold tracking-tight text-[#0B1326] dark:text-white whitespace-nowrap shrink-0">
-        <img src="/static/logo.svg?v={{ asset_version }}" alt="Solviqua" width="28" height="28" decoding="async" class="w-7 h-7 rounded-lg" />
-        <span>Solviqua</span>
-      </a>
-
-      <!-- 2. Center: Clean 2-Link Nav + Centered Search Pill -->
-      <div class="flex items-center justify-center gap-5 flex-1 min-w-0">
-        <nav class="hidden md:flex items-center gap-5 text-[13px] font-medium text-slate-600 dark:text-slate-300" aria-label="Primary navigation">
-          <a href="/categories" data-i18n="nav_categories" class="hover:text-[#0B1326] dark:hover:text-white transition-colors whitespace-nowrap shrink-0">Categories</a>
-          {% for hub in nav_hubs | default([]) %}
-          <a href="{{ hub.href }}" class="hover:text-[#0B1326] dark:hover:text-white transition-colors whitespace-nowrap shrink-0">{{ hub.label }}</a>
-          {% endfor %}
-          {% block extra_nav_hubs %}{% endblock %}
-          <a href="/docs-guide" data-i18n="nav_docs" class="hover:text-[#0B1326] dark:hover:text-white transition-colors whitespace-nowrap shrink-0">Docs</a>
+<body class="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#060C1A] text-[#0F172A] dark:text-[#F8FAFC] antialiased selection:bg-[#2563EB]/25 selection:text-[#0F172A] dark:selection:text-white">
+  <!-- Refined 4-Region Sticky Header -->
+  <header class="sticky top-0 z-40 sq-glass-bar">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-5">
+      <!-- Region 1 & 2: Prism Mark + Wordmark & Calm Navigation -->
+      <div class="flex items-center gap-6 shrink-0">
+        <a href="/" class="flex items-center gap-2.5 text-[#0F172A] dark:text-[#F8FAFC] hover:opacity-90 transition-opacity">
+          <img src="/static/logo.svg" alt="Solviqua" class="w-7 h-7" />
+          <span class="font-display font-bold text-lg tracking-tight">Solviqua</span>
+        </a>
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-6 text-sm font-medium">
+          <a href="/categories" data-i18n="nav_explore" class="{% if current_path.startswith('/categor') %}text-[#2563EB] dark:text-[#60A5FA]{% else %}text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-white{% endif %} transition-colors">Explore</a>
+          <a href="/docs" data-i18n="nav_docs" class="{% if current_path.startswith('/docs') %}text-[#2563EB] dark:text-[#60A5FA]{% else %}text-[#334155] dark:text-[#CBD5E1] hover:text-[#0F172A] dark:hover:text-white{% endif %} transition-colors">Help &amp; Guides</a>
         </nav>
+      </div>
 
-        <button type="button" id="sq-cmd-trigger" onclick="window.SolviquaPalette.open('', this)" aria-label="Search 600 tools (Command K)" aria-haspopup="dialog" aria-controls="sq-cmd-modal" aria-expanded="false"
-          class="sq-pressable flex items-center justify-between gap-3 w-full max-w-[260px] sm:max-w-[300px] h-9 px-3.5 sq-r-pill sq-well text-xs text-slate-600 dark:text-slate-300 hover:border-[#60A5FA]/60 cursor-pointer">
-          <span class="flex items-center gap-2 truncate">
-            <svg width="14" height="14" class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <span class="sm:hidden truncate">Search…</span>
-            <span data-i18n="nav_search" class="hidden sm:inline truncate">Search 600 tools…</span>
+      <!-- Region 3: Prominent Unified Search + Smart Assist Bar -->
+      <div class="flex-1 min-w-0 max-w-xl">
+        <button
+          type="button"
+          id="sq-open-search"
+          aria-haspopup="dialog"
+          aria-controls="sq-search-dialog"
+          class="w-full h-10 px-3 sm:px-3.5 rounded-lg border border-[#E2E8F0] dark:border-[rgba(148,163,184,0.18)] bg-[#FFFFFF] dark:bg-[#0A1728] hover:border-[#CBD5E1] dark:hover:border-[rgba(148,163,184,0.34)] text-start flex items-center justify-between gap-2 sm:gap-3 text-sm text-[#64748B] dark:text-[#94A3B8] transition-colors"
+        >
+          <span class="flex items-center gap-2 min-w-0 flex-1">
+            <svg class="w-4 h-4 shrink-0 text-[#64748B] dark:text-[#60A5FA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <span class="truncate" data-i18n="search_placeholder">Search studios or describe what you need…</span>
           </span>
-          <kbd class="hidden sm:inline-block font-mono text-[10px] text-slate-500 dark:text-slate-400 shrink-0">⌘K</kbd>
+          <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-xs font-mono text-[#64748B] dark:text-[#94A3B8] border border-[#E2E8F0] dark:border-[rgba(148,163,184,0.22)] rounded shrink-0">⌘K</kbd>
         </button>
       </div>
 
-      <!-- 3 & 4. End: Compact Assist + Unified Menu / Settings Popover -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" id="sq-assist-trigger" onclick="window.SolviquaAssist.open('', this)" aria-haspopup="dialog" aria-controls="assist-drawer" aria-expanded="false"
-          class="sq-pressable h-9 px-3.5 sq-r-pill bg-[#2563EB]/10 dark:bg-[#2563EB]/20 border border-[#2563EB]/25 dark:border-[#93C5FD]/25 text-xs font-semibold text-[#1D4ED8] dark:text-[#93C5FD] hover:bg-[#2563EB]/16 whitespace-nowrap shrink-0 cursor-pointer">
-          <span data-i18n="nav_assist">Assist</span>
+      <!-- Region 4: Sleek Settings Popover -->
+      <div class="relative shrink-0">
+        <button
+          type="button"
+          id="sq-settings-btn"
+          aria-label="Settings"
+          aria-expanded="false"
+          aria-haspopup="menu"
+          aria-controls="sq-settings-menu"
+          class="h-10 px-2.5 sm:px-3.5 rounded-lg border border-[#E2E8F0] dark:border-[rgba(148,163,184,0.18)] bg-[#FFFFFF] dark:bg-[#0A1728] hover:border-[#CBD5E1] dark:hover:border-[rgba(148,163,184,0.34)] text-sm font-medium text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2 transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span class="hidden sm:inline" data-i18n="nav_settings">Settings</span>
         </button>
 
-        <div class="relative">
-          <button type="button" id="sq-menu-btn" aria-haspopup="dialog" aria-controls="sq-menu-popover" aria-expanded="false" aria-label="Open menu and settings"
-            class="sq-pressable inline-flex items-center gap-1.5 h-9 px-3 sq-r-pill sq-well text-xs font-medium text-[#0B1326] dark:text-slate-100 hover:border-[#60A5FA]/60 whitespace-nowrap shrink-0 cursor-pointer">
-            <svg width="15" height="15" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-            <span class="hidden sm:inline" data-i18n="nav_menu">Menu</span>
-          </button>
-
-          <div id="sq-menu-popover" role="dialog" aria-label="Workspace settings and navigation" tabindex="-1"
-            class="hidden absolute end-0 mt-2.5 w-72 sq-popover sq-r-card p-4 z-50 space-y-4 text-xs">
-            <div class="md:hidden space-y-1 pb-3 border-b border-slate-900/8 dark:border-slate-400/15">
-              <a href="/categories" data-i18n="nav_categories" class="block px-3 py-2 sq-r-pill font-medium text-[#0B1326] dark:text-white hover:bg-slate-900/5 dark:hover:bg-white/5">Categories</a>
-              {% for hub in nav_hubs | default([]) %}
-              <a href="{{ hub.href }}" class="block px-3 py-2 sq-r-pill font-medium text-[#0B1326] dark:text-white hover:bg-slate-900/5 dark:hover:bg-white/5">{{ hub.label }}</a>
-              {% endfor %}
-              <a href="/docs-guide" data-i18n="nav_docs" class="block px-3 py-2 sq-r-pill font-medium text-[#0B1326] dark:text-white hover:bg-slate-900/5 dark:hover:bg-white/5">Docs</a>
-            </div>
-
-            <!-- Theme & Language -->
-            <div class="space-y-3">
-              <div class="flex items-center justify-between gap-3">
-                <span class="font-medium text-slate-600 dark:text-slate-300">Appearance</span>
-                <button type="button" data-theme-toggle aria-pressed="true" class="sq-pressable sq-well px-3 py-1.5 sq-r-pill font-semibold text-[#0B1326] dark:text-white hover:border-[#60A5FA]/60 cursor-pointer">
-                  <span data-theme-label>Dark</span>
-                </button>
-              </div>
-
-              <div class="flex items-center justify-between gap-3">
-                <label for="menu-lang-select" class="font-medium text-slate-600 dark:text-slate-300">Language</label>
-                <select id="menu-lang-select" data-lang-select aria-label="Language" class="sq-well px-2.5 py-1.5 sq-r-pill text-[#0B1326] dark:text-white font-medium cursor-pointer">
-                  <option value="en">English (LTR)</option>
-                  <option value="ar">العربية (RTL)</option>
-                  <option value="ur">اردو (RTL)</option>
-                  <option value="es">Español (LTR)</option>
-                  <option value="fr">Français (LTR)</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Quick Access & Install PWA -->
-            <div class="pt-3 border-t border-slate-900/8 dark:border-slate-400/15 space-y-1.5">
-              <button type="button" id="sq-menu-recent-btn" class="w-full flex items-center justify-between px-3 py-2 sq-r-pill text-start font-medium text-[#0B1326] dark:text-white hover:bg-slate-900/5 dark:hover:bg-white/5 cursor-pointer">
-                <span>Recent &amp; Pinned</span>
-                <span aria-hidden="true" class="text-slate-400 rtl-flip">&rarr;</span>
-              </button>
-              <button type="button" data-pwa-install class="w-full flex items-center justify-between px-3 py-2 sq-r-pill text-start font-semibold text-[#1D4ED8] dark:text-[#93C5FD] hover:bg-[#2563EB]/10 cursor-pointer">
-                <span>Install App (PWA)</span>
-                <span aria-hidden="true" class="rtl-flip">&darr;</span>
-              </button>
-            </div>
-
-            <!-- Local Engines Summary -->
-            <div class="pt-3 border-t border-slate-900/8 dark:border-slate-400/15 space-y-2">
-              <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Local Engine Status</div>
-              <div id="sq-menu-engines" class="space-y-1.5 font-mono text-[11px] text-slate-600 dark:text-slate-300">
-                <div class="flex justify-between"><span>Tools Ready</span><span class="font-semibold text-[#0B1326] dark:text-white">600 / 600</span></div>
-                <div class="flex justify-between"><span>Categories</span><span class="font-semibold text-[#0B1326] dark:text-white">30</span></div>
-                <div class="flex justify-between"><span>Auto-Cleanup</span><span class="font-semibold text-[#0B1326] dark:text-white">60 min</span></div>
-              </div>
-            </div>
+        <div
+          id="sq-settings-menu"
+          role="menu"
+          hidden
+          class="absolute end-0 mt-2.5 w-72 rounded-xl border border-[#E2E8F0] dark:border-[rgba(148,163,184,0.2)] bg-[#FFFFFF] dark:bg-[#0A1728] shadow-2xl p-4 space-y-4 z-50"
+        >
+          <div class="flex md:hidden items-center gap-4 pb-3 border-b border-[#E2E8F0] dark:border-[rgba(148,163,184,0.16)] text-sm font-medium">
+            <a href="/categories" class="text-[#0F172A] dark:text-[#F8FAFC]">Explore</a>
+            <a href="/docs" class="text-[#0F172A] dark:text-[#F8FAFC]">Help &amp; Guides</a>
           </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-[#0F172A] dark:text-[#F8FAFC]">Theme</span>
+            <button
+              type="button"
+              id="sq-theme-toggle"
+              class="h-8 px-3 rounded-lg border border-[#E2E8F0] dark:border-[rgba(148,163,184,0.22)] bg-[#F8FAFC] dark:bg-[#0F1D32] text-xs font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:border-[#2563EB] transition-colors"
+            >
+              Switch theme
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="sq-lang-select" class="block text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">Language</label>
+            <select id="sq-lang-select" class="w-full h-9 px-2.5 rounded-lg border border-[#E2E8F0] dark:border-[rgba(148,163,184,0.22)] bg-[#F8FAFC] dark:bg-[#0F1D32] text-sm text-[#0F172A] dark:text-[#F8FAFC]">
+              <option value="en">English (LTR)</option>
+              <option value="ar">العربية (RTL)</option>
+              <option value="ur">اردو (RTL)</option>
+              <option value="es">Español (LTR)</option>
+              <option value="fr">Français (LTR)</option>
+            </select>
+          </div>
+
+          <div class="pt-3 border-t border-[#E2E8F0] dark:border-[rgba(148,163,184,0.16)] space-y-1.5">
+            <div class="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">Pinned Studios</div>
+            <div id="sq-pinned-list" class="text-xs text-[#64748B] dark:text-[#94A3B8]">No pinned studios yet.</div>
+          </div>
+
+          <div class="pt-3 border-t border-[#E2E8F0] dark:border-[rgba(148,163,184,0.16)] space-y-1.5">
+            <div class="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">Recent Downloads</div>
+            <div id="sq-recent-list" class="text-xs text-[#64748B] dark:text-[#94A3B8]">No recent items yet.</div>
+          </div>
+
+          <button
+            type="button"
+            id="sq-install-btn"
+            hidden
+            class="w-full h-9 rounded-lg sq-btn-primary text-sm font-medium"
+          >
+            Install App
+          </button>
         </div>
       </div>
     </div>
   </header>
 
-  <main id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
+  <main class="flex-1">
     {% block content %}{% endblock %}
   </main>
 
-  <!-- Subtle Floating Zero-Tracking Cookie Pill -->
-  <aside id="cookie-banner" aria-label="Cookie notice" class="hidden sq-cookie-pill">
-    <div class="sq-popover sq-r-card px-4 py-3 text-xs flex items-center justify-between gap-3">
-      <p class="text-slate-700 dark:text-slate-200 leading-snug">Zero tracking. Local preferences only.</p>
-      <div class="flex items-center gap-2.5 shrink-0">
-        <a href="/legal/cookies" class="text-slate-600 dark:text-slate-300 hover:underline">Policy</a>
-        <button type="button" id="cookie-ack" class="sq-pressable sq-btn-primary px-3 py-1.5 sq-r-pill font-semibold cursor-pointer">OK</button>
+  <!-- Balanced 4-Column Professional Footer -->
+  <footer class="border-t border-[#E2E8F0] dark:border-[rgba(148,163,184,0.16)] bg-[#FFFFFF] dark:bg-[#060C1A] mt-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 text-sm">
+      <!-- Column 1: Brand -->
+      <div class="space-y-3.5">
+        <a href="/" class="inline-flex items-center gap-2.5 font-display font-bold text-base text-[#0F172A] dark:text-[#F8FAFC]">
+          <img src="/static/logo.svg" alt="Solviqua" class="w-6 h-6" />
+          <span>Solviqua</span>
+        </a>
+        <p class="text-[#334155] dark:text-[#94A3B8] leading-relaxed">
+          Calm, private, all-in-one studios that keep your files together from first drop to clean export.
+        </p>
+        {% if live_count > 0 %}
+        <p class="font-mono text-xs text-[#64748B] dark:text-[#60A5FA] tabular-nums" data-live-count="{{ live_count }}">
+          {% if live_count == 1 %}1 live studio{% else %}{{ live_count }} live studios{% endif %}{% if sub_tool_count > 0 %} · {{ sub_tool_count }} built-in tools{% endif %}
+        </p>
+        {% endif %}
       </div>
-    </div>
-  </aside>
 
-  <!-- Quiet Minimalist Apple Footer -->
-  <footer class="mt-24 border-t border-slate-900/8 dark:border-slate-400/12">
-    <div class="max-w-6xl mx-auto px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-400">
-      <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <span class="font-display font-bold text-sm text-[#0B1326] dark:text-white">Solviqua</span>
-        <a href="/categories" class="hover:text-[#0B1326] dark:hover:text-white transition-colors">Categories</a>
-        <a href="/docs-guide" class="hover:text-[#0B1326] dark:hover:text-white transition-colors">Docs</a>
-        <a href="/legal/privacy" class="hover:text-[#0B1326] dark:hover:text-white transition-colors">Privacy</a>
-        <a href="/legal/terms" class="hover:text-[#0B1326] dark:hover:text-white transition-colors">Terms</a>
-        <a href="/legal/cookies" class="hover:text-[#0B1326] dark:hover:text-white transition-colors">Cookies</a>
-        <a href="/legal/dmca" class="hover:text-[#0B1326] dark:hover:text-white transition-colors">DMCA</a>
+      <!-- Column 2: Popular Studios -->
+      <div class="space-y-3">
+        <h2 class="font-display font-semibold text-sm text-[#0F172A] dark:text-[#F8FAFC]">Popular Studios</h2>
+        <ul class="space-y-2.5 text-[#334155] dark:text-[#94A3B8]">
+          {% if popular_studios %}
+            {% for studio in popular_studios %}
+            <li><a href="{{ studio.url }}" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">{{ studio.name }}</a></li>
+            {% endfor %}
+          {% else %}
+            <li><a href="/categories" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">Explore Studio Directory</a></li>
+            <li><a href="/docs#quick-start" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">Quick Start Guide</a></li>
+            <li><a href="/docs#smart-search" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">Using Smart Search</a></li>
+          {% endif %}
+        </ul>
+      </div>
+
+      <!-- Column 3: Help & Guides -->
+      <div class="space-y-3">
+        <h2 class="font-display font-semibold text-sm text-[#0F172A] dark:text-[#F8FAFC]">Help &amp; Guides</h2>
+        <ul class="space-y-2.5 text-[#334155] dark:text-[#94A3B8]">
+          <li><a href="/docs#quick-start" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">Quick Start</a></li>
+          <li><a href="/docs#smart-search" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">Using Smart Search</a></li>
+          <li><a href="/docs#privacy-safety" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">Privacy &amp; File Safety</a></li>
+          <li><a href="/docs#guide-shortcuts" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">Keyboard Shortcuts</a></li>
+          <li><a href="/docs#install-offline" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">Install Offline App</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 4: Legal & Trust -->
+      <div class="space-y-3">
+        <h2 class="font-display font-semibold text-sm text-[#0F172A] dark:text-[#F8FAFC]">Legal &amp; Trust</h2>
+        <ul class="space-y-2.5 text-[#334155] dark:text-[#94A3B8]">
+          <li><a href="/privacy" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">Privacy Policy</a></li>
+          <li><a href="/terms" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">Terms of Use</a></li>
+          <li><a href="/cookies" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">Cookie Notice</a></li>
+          <li><a href="/dmca" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">DMCA</a></li>
+          <li><a href="/accessibility" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">Accessibility</a></li>
+          <li><a href="/sitemap.xml" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors">Sitemap</a></li>
+        </ul>
       </div>
     </div>
   </footer>
 
-  <!-- Global ⌘K Spotlight Command Palette -->
-  <div id="sq-cmd-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-start justify-center pt-[12vh] px-4" role="dialog" aria-modal="true" aria-label="Search tools">
-    <div class="w-full max-w-xl sq-popover sq-r-showcase overflow-hidden">
-      <div class="flex items-center gap-3 px-5 py-4 border-b border-slate-900/8 dark:border-slate-400/14">
-        <svg width="16" height="16" class="w-4 h-4 text-[#2563EB] dark:text-[#60A5FA] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <label for="sq-cmd-input" class="sr-only">Search 600 tools or 30 categories</label>
-        <input id="sq-cmd-input" type="text" autocomplete="off" placeholder="Search 600 tools or describe your goal…" class="flex-1 bg-transparent text-sm text-[#0B1326] dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none" />
-        <button type="button" onclick="window.SolviquaPalette.close()" aria-label="Close search" class="px-2 py-1 rounded-lg text-[11px] font-mono sq-well text-slate-600 dark:text-slate-300 cursor-pointer">ESC</button>
+  <!-- Unified Search + Smart Assist Command Palette Modal -->
+  <div
+    id="sq-search-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Search studios and Smart Suggestions"
+    hidden
+    class="fixed inset-0 z-50 flex items-start justify-center pt-[8vh] px-4 bg-[#060C1A]/65 backdrop-blur-sm"
+  >
+    <div class="w-full max-w-4xl rounded-xl border border-[#E2E8F0] dark:border-[rgba(148,163,184,0.2)] bg-[#FFFFFF] dark:bg-[#0A1728] shadow-2xl overflow-hidden flex flex-col max-h-[78vh]">
+      <div class="flex items-center gap-3 px-4 h-14 border-b border-[#E2E8F0] dark:border-[rgba(148,163,184,0.16)]">
+        <svg class="w-5 h-5 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input
+          id="sq-search-input"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="sq-search-results"
+          aria-activedescendant=""
+          placeholder="Search studios, describe your goal, or paste a URL, JSON, JWT, DOI, or hex color…"
+          class="flex-1 bg-transparent text-base text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#64748B] dark:placeholder-[#94A3B8] focus:outline-none"
+        />
+        <button type="button" id="sq-close-search" class="text-xs font-mono px-2 py-1 rounded border border-[#E2E8F0] dark:border-[rgba(148,163,184,0.22)] text-[#64748B] dark:text-[#94A3B8]">ESC</button>
       </div>
-      <div id="sq-cmd-results" role="listbox" aria-label="Search results" class="max-h-[54vh] overflow-y-auto p-2.5 space-y-1"></div>
-      <div class="px-5 py-3 border-t border-slate-900/8 dark:border-slate-400/14 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400">
-        <span id="sq-cmd-count" class="font-mono">600 tools · 30 categories</span>
-        <button type="button" id="sq-cmd-assist-btn" class="font-semibold text-[#1D4ED8] dark:text-[#93C5FD] hover:underline cursor-pointer">Open Assist <span class="rtl-flip inline-block" aria-hidden="true">&rarr;</span></button>
+
+      <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12">
+        <div id="sq-search-results" role="listbox" class="lg:col-span-7 overflow-y-auto p-2.5 space-y-3 max-h-[56vh]"></div>
+        <aside id="sq-search-preview" class="hidden lg:flex lg:col-span-5 flex-col justify-between border-s border-[#E2E8F0] dark:border-[rgba(148,163,184,0.16)] bg-[#F8FAFC] dark:bg-[#0F1D32] p-5 text-sm">
+          <div class="space-y-3">
+            <div class="text-xs font-medium uppercase tracking-wider text-[#64748B] dark:text-[#93C5FD]">Preview</div>
+            <p class="text-[#334155] dark:text-[#CBD5E1]">Select any item to view its actions, privacy handling, or suggested workflow steps.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="px-4 py-2.5 border-t border-[#E2E8F0] dark:border-[rgba(148,163,184,0.16)] bg-[#F8FAFC] dark:bg-[#060C1A] flex items-center justify-between text-xs text-[#64748B] dark:text-[#94A3B8]">
+        <div class="flex items-center gap-4">
+          <span><kbd class="font-mono px-1 py-0.5 rounded border border-[#E2E8F0] dark:border-[rgba(148,163,184,0.22)]">↑↓</kbd> Navigate</span>
+          <span><kbd class="font-mono px-1 py-0.5 rounded border border-[#E2E8F0] dark:border-[rgba(148,163,184,0.22)]">↵</kbd> Open</span>
+          <span><kbd class="font-mono px-1 py-0.5 rounded border border-[#E2E8F0] dark:border-[rgba(148,163,184,0.22)]">?</kbd> Smart Suggestions</span>
+        </div>
+        <span class="font-mono tabular-nums" id="sq-search-meta"></span>
       </div>
     </div>
   </div>
 
-  <!-- Recent & Pinned Quick Access Sheet -->
-  <div id="sq-recent-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex justify-end" role="dialog" aria-modal="true" aria-labelledby="sq-recent-title">
-    <div class="w-full max-w-sm sq-popover h-full flex flex-col p-6 border-s border-slate-900/10 dark:border-slate-400/15">
-      <div class="flex items-center justify-between pb-4 border-b border-slate-900/8 dark:border-slate-400/14">
-        <h2 id="sq-recent-title" class="font-display text-lg font-bold text-[#0B1326] dark:text-white">Quick Access</h2>
-        <button type="button" onclick="window.SolviquaRecent.close()" aria-label="Close Quick Access" class="px-2.5 py-1 sq-r-pill text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-[#0B1326] dark:hover:text-white cursor-pointer">Done</button>
-      </div>
-      <div class="flex-1 overflow-y-auto py-5 space-y-6">
-        <div>
-          <h3 class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5">Pinned</h3>
-          <div id="sq-recent-pinned" class="space-y-2"></div>
-        </div>
-        <div>
-          <h3 class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2.5">Recent</h3>
-          <div id="sq-recent-list" class="space-y-2"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Solviqua Assist Sheet -->
-  <div id="assist-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex justify-end" role="dialog" aria-modal="true" aria-labelledby="assist-heading">
-    <div class="w-full max-w-md sq-popover h-full flex flex-col p-6 border-s border-slate-900/10 dark:border-slate-400/15">
-      <div class="flex items-center justify-between pb-4 border-b border-slate-900/8 dark:border-slate-400/14">
-        <div>
-          <h2 id="assist-heading" class="font-display text-lg font-bold text-[#0B1326] dark:text-white">Solviqua Assist</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Describe your goal or paste an error code</p>
-        </div>
-        <button type="button" onclick="window.SolviquaAssist.close()" aria-label="Close Assist" class="px-2.5 py-1 sq-r-pill text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-[#0B1326] dark:hover:text-white cursor-pointer">Done</button>
-      </div>
-
-      <div id="assist-output" aria-live="polite" class="flex-1 overflow-y-auto py-5 space-y-4 text-sm">
-        <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Ask for a workflow in English, Arabic, Urdu, Spanish, or French.</p>
-      </div>
-
-      <form id="assist-form" class="pt-4 border-t border-slate-900/8 dark:border-slate-400/14 flex gap-2">
-        <label for="assist-input" class="sr-only">Describe what you want to do</label>
-        <input id="assist-input" type="text" required placeholder="e.g. compress a PDF or audit SEO" class="flex-1 sq-r-pill sq-well px-3.5 py-2.5 text-sm text-[#0B1326] dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400" />
-        <button type="submit" class="sq-pressable sq-btn-primary px-4 py-2.5 sq-r-pill text-sm font-semibold whitespace-nowrap cursor-pointer">Ask</button>
-      </form>
-    </div>
-  </div>
-
-  <div id="sq-toast-stack" class="sq-toast-stack" role="status" aria-live="polite" aria-atomic="true"></div>
-
-  <script src="/static/app.js?v={{ asset_version }}" defer></script>
-  {% block scripts %}{% endblock %}
+  <script src="/static/solviqua.js" defer></script>
+  {% block scripts_extra %}{% endblock %}
 </body>
 </html>

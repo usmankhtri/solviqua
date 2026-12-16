@@ -1,6 +1,6 @@
 {
   "name": "Solviqua",
-  "description": "Self-hosted, installable Progressive Web App platform housing 600 interactive utility tools across 30 categories with real-time SSE telemetry.",
+  "description": "All-in-one private workspace uniting multi-tab document, media, data, developer, and daily studios in your browser.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

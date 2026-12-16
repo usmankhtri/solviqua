@@ -1,32 +1,28 @@
 #!/usr/bin/env node
 /**
- * Solviqua Pre-Compiled Static CSS Builder (`scripts/build_static_css.mjs`)
+ * Solviqua Static Asset Builder (`scripts/build_static_css.mjs`)
  *
- * Eliminates the runtime Tailwind Play CDN (`cdn.tailwindcss.com`) completely.
- * Scans all Jinja2 templates (`templates/*.html`) and static JS (`static/app.js`),
- * compiles all used Tailwind v4 utilities + Solviqua luxury glassmorphism tokens
- * (`static/app.css`), and minifies via esbuild into `static/solviqua.min.css`.
- *
- * Equivalent standalone Tailwind CLI v4 command:
- *   npx @tailwindcss/cli -i static/app.css -o static/solviqua.min.css --minify
+ * 1. Bundles `src/static-entry/solviqua.ts` (including MiniSearch + Fuse.js)
+ *    into `static/solviqua.js` via esbuild (zero runtime CDN dependencies).
+ * 2. Scans `templates/*.html` and `static/solviqua.js` and compiles all used
+ *    Tailwind CSS utilities + `static/solviqua.css` into `static/solviqua.min.css`.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compile } from 'tailwindcss';
-import { transform } from 'esbuild';
+import { build, transform } from 'esbuild';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATES_DIR = path.join(ROOT, 'templates');
 const STATIC_DIR = path.join(ROOT, 'static');
-const APP_CSS_PATH = fs.existsSync(path.join(STATIC_DIR, 'solviqua.css'))
-  ? path.join(STATIC_DIR, 'solviqua.css')
-  : path.join(STATIC_DIR, 'app.css');
-const OUT_PATH = path.join(STATIC_DIR, 'solviqua.min.css');
+const CSS_IN = path.join(STATIC_DIR, 'solviqua.css');
+const CSS_OUT = path.join(STATIC_DIR, 'solviqua.min.css');
+const JS_IN = path.join(ROOT, 'src/static-entry/solviqua.ts');
+const JS_OUT = path.join(STATIC_DIR, 'solviqua.js');
 
 function extractCandidateTokens(source) {
   const tokens = new Set();
-  // Match class-like tokens from HTML attributes and JS template literals
   const regex = /[A-Za-z0-9_:\-\/\[\]\(\)\.#%!,]+/g;
   let m;
   while ((m = regex.exec(source)) !== null) {
@@ -38,34 +34,81 @@ function extractCandidateTokens(source) {
   return tokens;
 }
 
+async function buildStaticJs() {
+  if (!fs.existsSync(JS_IN)) return;
+  await build({
+    entryPoints: [JS_IN],
+    outfile: JS_OUT,
+    bundle: true,
+    minify: true,
+    format: 'iife',
+    target: ['chrome100', 'firefox100', 'safari15'],
+    banner: {
+      js: '/* Solviqua Unified Search, Smart Assist & Studio Shell */',
+    },
+  });
+  const kb = (fs.statSync(JS_OUT).size / 1024).toFixed(1);
+  console.log(`Built ${path.relative(ROOT, JS_OUT)} (${kb} KB minified)`);
+}
+
+async function buildStudioBundles() {
+  const srcStudiosDir = path.join(ROOT, 'src/studios');
+  const outStudiosDir = path.join(STATIC_DIR, 'studios');
+  if (!fs.existsSync(srcStudiosDir)) return;
+  fs.mkdirSync(outStudiosDir, { recursive: true });
+
+  for (const name of fs.readdirSync(srcStudiosDir).sort()) {
+    if (!name.endsWith('.ts') && !name.endsWith('.js')) continue;
+    const entry = path.join(srcStudiosDir, name);
+    const outName = name.replace(/\.(ts|js)$/, '.js');
+    const outPath = path.join(outStudiosDir, outName);
+    await build({
+      entryPoints: [entry],
+      outfile: outPath,
+      bundle: true,
+      minify: true,
+      format: 'iife',
+      target: ['chrome100', 'firefox100', 'safari15'],
+    });
+    const kb = (fs.statSync(outPath).size / 1024).toFixed(1);
+    console.log(`Built ${path.relative(ROOT, outPath)} (${kb} KB minified)`);
+  }
+}
+
 async function buildStaticCss() {
   const candidates = new Set();
 
-  // Scan all Jinja2 templates
   for (const name of fs.readdirSync(TEMPLATES_DIR)) {
     if (!name.endsWith('.html')) continue;
     const raw = fs.readFileSync(path.join(TEMPLATES_DIR, name), 'utf-8');
     for (const tok of extractCandidateTokens(raw)) candidates.add(tok);
   }
 
-  // Scan static JS files for dynamically injected utility classes
-  for (const jsName of ['solviqua.js', 'app.js']) {
-    const jsPath = path.join(STATIC_DIR, jsName);
+  for (const jsPath of [JS_IN, JS_OUT]) {
     if (fs.existsSync(jsPath)) {
       const jsSrc = fs.readFileSync(jsPath, 'utf-8');
       for (const tok of extractCandidateTokens(jsSrc)) candidates.add(tok);
     }
   }
 
-  const customCss = fs.readFileSync(APP_CSS_PATH, 'utf-8');
+  const srcStudiosDir = path.join(ROOT, 'src/studios');
+  if (fs.existsSync(srcStudiosDir)) {
+    for (const name of fs.readdirSync(srcStudiosDir)) {
+      if (!name.endsWith('.ts') && !name.endsWith('.js')) continue;
+      const src = fs.readFileSync(path.join(srcStudiosDir, name), 'utf-8');
+      for (const tok of extractCandidateTokens(src)) candidates.add(tok);
+    }
+  }
+
+  const customCss = fs.readFileSync(CSS_IN, 'utf-8');
   const tailwindIndexCss = fs.readFileSync(path.join(ROOT, 'node_modules/tailwindcss/index.css'), 'utf-8');
 
   const inputCss = [
     '@import "tailwindcss";',
     '@custom-variant dark (&:where(.dark, .dark *));',
     '@theme {',
-    '  --font-display: "Outfit", system-ui, -apple-system, sans-serif;',
-    '  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;',
+    '  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;',
+    '  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;',
     '  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;',
     '}',
     customCss,
@@ -96,13 +139,19 @@ async function buildStaticCss() {
     target: ['chrome100', 'firefox100', 'safari15'],
   });
 
-  const banner = '/* Solviqua Pre-Compiled Design System & Utility Bundle (Zero Runtime CDN) */\n';
-  fs.writeFileSync(OUT_PATH, banner + minified.code, 'utf-8');
+  const banner = '/* Solviqua Pre-Compiled Design System & Utility Bundle */\n';
+  fs.writeFileSync(CSS_OUT, banner + minified.code, 'utf-8');
   const kb = (Buffer.byteLength(banner + minified.code, 'utf-8') / 1024).toFixed(1);
-  console.log(`Built ${path.relative(ROOT, OUT_PATH)} (${kb} KB minified, ${candidates.size} tokens scanned)`);
+  console.log(`Built ${path.relative(ROOT, CSS_OUT)} (${kb} KB minified, ${candidates.size} tokens scanned)`);
 }
 
-buildStaticCss().catch((err) => {
+async function run() {
+  await buildStaticJs();
+  await buildStudioBundles();
+  await buildStaticCss();
+}
+
+run().catch((err) => {
   console.error(err);
   process.exit(1);
 });

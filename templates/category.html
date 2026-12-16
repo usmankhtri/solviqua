@@ -1,81 +1,62 @@
 {% extends "base.html" %}
-{% block content %}
-<section class="sq-hero-atmosphere pt-14 sm:pt-20 pb-20">
-  <div class="max-w-6xl mx-auto px-6">
-    <nav aria-label="Breadcrumb" class="text-xs text-slate-600 dark:text-slate-400 mb-6 flex items-center gap-2">
-      <a href="/" class="hover:text-[#0B1326] dark:hover:text-white transition-colors">Home</a>
-      <span aria-hidden="true">/</span>
-      <a href="/categories" class="hover:text-[#0B1326] dark:hover:text-white transition-colors">Categories</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page" class="text-[#0B1326] dark:text-white font-semibold">{{ category.name }}</span>
-    </nav>
-
-    <div class="pb-8 border-b border-slate-900/8 dark:border-slate-400/14 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-      <div class="max-w-2xl">
-        <p class="text-xs font-mono text-[#1D4ED8] dark:text-[#93C5FD] tabular-nums">{{ tools|length }} Workspaces</p>
-        <h1 class="mt-2 font-display text-3xl sm:text-5xl font-extrabold text-[#0B1326] dark:text-white">{{ category.name }}</h1>
-        <p class="mt-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed">{{ category.description }}</p>
-      </div>
-
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-        <div class="relative w-full sm:w-68">
-          <svg width="15" height="15" class="w-4 h-4 text-slate-500 dark:text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <label for="cat-tool-filter" class="sr-only">Filter tools in {{ category.name }}</label>
-          <input id="cat-tool-filter" type="search" placeholder="Filter {{ tools|length }} tools…" class="w-full sq-glass sq-r-pill ps-10 pe-4 py-2.5 text-sm text-[#0B1326] dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB]" />
-        </div>
-
-        <div id="cat-tool-view-toggle" class="sq-segmented text-xs font-semibold self-start sm:self-auto" role="group" aria-label="View layout">
-          <span class="sq-glide-indicator" aria-hidden="true"></span>
-          <button type="button" data-view="grid" aria-pressed="true" class="sq-segmented-btn px-3.5 py-1.5 text-slate-600 dark:text-slate-300 cursor-pointer whitespace-nowrap">Grid</button>
-          <button type="button" data-view="list" aria-pressed="false" class="sq-segmented-btn px-3.5 py-1.5 text-slate-600 dark:text-slate-300 cursor-pointer whitespace-nowrap">List</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="cat-tool-grid" class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5">
-      {% for tool in tools %}
-      <a href="/tool/{{ tool.id }}" data-tool-search="{{ (tool.name ~ ' ' ~ tool.short_pitch ~ ' ' ~ (tool.keywords|join(' ')))|lower }}" class="cat-tool-card spotlight-card sq-r-card p-6 sm:p-7 block">
-        <div class="flex items-start gap-4 min-w-0 flex-1">
-          <span class="w-9 h-9 sq-r-pill sq-well flex items-center justify-center text-[#1D4ED8] dark:text-[#93C5FD] shrink-0 mt-0.5" aria-hidden="true">
-            <svg width="16" height="16" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg>
-          </span>
-          <div class="min-w-0 flex-1">
-            <h2 class="font-display text-lg font-bold text-[#0B1326] dark:text-white">{{ tool.name }}</h2>
-            <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2">{{ tool.short_pitch }}</p>
-          </div>
-        </div>
-      </a>
-      {% endfor %}
-    </div>
-  </div>
-</section>
+{% block head_extra %}
+{% if jsonld_category %}
+<script type="application/ld+json">{{ jsonld_category | safe }}</script>
+{% endif %}
 {% endblock %}
 
-{% block scripts %}
-<script>
-  window.addEventListener('DOMContentLoaded', function () {
-    document.getElementById('cat-tool-filter')?.addEventListener('input', function (e) {
-      var q = (e.target.value || '').trim().toLowerCase();
-      document.querySelectorAll('.cat-tool-card').forEach(function (card) {
-        var hay = card.getAttribute('data-tool-search') || '';
-        card.classList.toggle('hidden', Boolean(q) && !hay.includes(q));
-      });
-    });
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 py-14">
+  <nav aria-label="Breadcrumb" class="text-xs text-[#64748B] dark:text-[#94A3B8] mb-4 flex items-center gap-2">
+    <a href="/" class="hover:text-[#0F172A] dark:hover:text-white">Home</a>
+    <span>/</span>
+    <a href="/categories" class="hover:text-[#0F172A] dark:hover:text-white">Explore</a>
+    <span>/</span>
+    <span class="text-[#0F172A] dark:text-[#F8FAFC]">{{ category.name }}</span>
+  </nav>
 
-    var grid = document.getElementById('cat-tool-grid');
-    var viewWrap = document.getElementById('cat-tool-view-toggle');
-    if (viewWrap && grid) {
-      var viewBtns = viewWrap.querySelectorAll('[data-view]');
-      viewBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var isList = btn.dataset.view === 'list';
-          grid.classList.toggle('sq-list-grid', isList);
-          viewBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
-          window.SolviquaGlide?.sync(viewWrap, btn);
-        });
-      });
-      if (viewBtns[0]) window.SolviquaGlide?.sync(viewWrap, viewBtns[0]);
-    }
-  });
-</script>
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <div class="max-w-2xl">
+      <h1 class="font-display font-bold text-3xl sm:text-4xl text-[#0F172A] dark:text-[#F8FAFC]">{{ category.name }}</h1>
+      <p class="mt-3 text-[#334155] dark:text-[#CBD5E1]">{{ category.description }}</p>
+    </div>
+
+    <!-- Client-side hash filtering (#all, #local, #batch) -->
+    <div class="flex items-center gap-2 text-sm" role="group" aria-label="Filter studios">
+      <a href="#all" data-category-filter="all" class="px-3.5 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-[rgba(148,163,184,0.2)] bg-[#FFFFFF] dark:bg-[#0A1728] text-[#0F172A] dark:text-[#F8FAFC] font-medium transition-colors">All</a>
+      <a href="#local" data-category-filter="local" class="px-3.5 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-[rgba(148,163,184,0.2)] bg-[#FFFFFF] dark:bg-[#0A1728] text-[#334155] dark:text-[#CBD5E1] transition-colors">On your device</a>
+      <a href="#batch" data-category-filter="batch" class="px-3.5 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-[rgba(148,163,184,0.2)] bg-[#FFFFFF] dark:bg-[#0A1728] text-[#334155] dark:text-[#CBD5E1] transition-colors">Batch</a>
+    </div>
+  </div>
+
+  <div id="sq-category-grid" class="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for studio in studios %}
+    <article
+      data-studio-card
+      data-local-only="{{ 'true' if studio.local_only else 'false' }}"
+      data-supports-batch="{{ 'true' if studio.supports_batch else 'false' }}"
+      class="p-6 rounded-xl sq-surface sq-surface-interactive flex flex-col justify-between gap-5"
+    >
+      <div class="space-y-3">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="font-display font-semibold text-lg text-[#0F172A] dark:text-[#F8FAFC]">
+            <a href="{{ studio.url }}" class="hover:text-[#2563EB] dark:hover:text-[#60A5FA]">{{ studio.name }}</a>
+          </h2>
+          <span class="font-mono text-xs text-[#64748B] dark:text-[#93C5FD] tabular-nums">{{ studio.sub_tool_count }} tabs</span>
+        </div>
+        <p class="text-sm text-[#334155] dark:text-[#CBD5E1] leading-relaxed">{{ studio.tagline }}</p>
+        {% if studio.sub_tools %}
+        <p class="text-xs text-[#64748B] dark:text-[#94A3B8]">
+          Includes: {% for sub in studio.sub_tools[:4] %}{{ sub.title }}{% if not loop.last %}, {% endif %}{% endfor %}{% if studio.sub_tools | length > 4 %} &amp; more{% endif %}
+        </p>
+        {% endif %}
+      </div>
+      <div class="pt-4 border-t border-[#E2E8F0] dark:border-[rgba(148,163,184,0.14)] flex items-center justify-between text-xs">
+        <span class="text-[#64748B] dark:text-[#94A3B8]">{% if studio.local_only %}Private · On your device{% else %}Cloud assisted{% endif %}</span>
+        <a href="{{ studio.url }}" class="font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline">Open Studio →</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
 {% endblock %}

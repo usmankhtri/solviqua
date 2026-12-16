@@ -14,3 +14,7 @@ segno
 pypdf
 python-dotenv
 pyyaml
+nh3
+defusedxml
+filetype
+regex

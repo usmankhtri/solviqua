@@ -1,0 +1,1252 @@
+{
+  "live_count": 4,
+  "sub_tool_count": 28,
+  "categories": [
+    {
+      "slug": "audio-music-voice",
+      "name": "Audio, Music & Voice",
+      "description": "Clean, master, split, analyze, and synthesize podcasts, voiceovers, stems, and music.",
+      "icon": "music",
+      "studio_count": 1,
+      "emergent": false
+    },
+    {
+      "slug": "documents-publishing",
+      "name": "Documents & Publishing",
+      "description": "Combine, inspect, sign, convert, and prepare PDF, Markdown, DOCX, and print-ready pages.",
+      "icon": "file-text",
+      "studio_count": 1,
+      "emergent": false
+    },
+    {
+      "slug": "imaging-visual-design",
+      "name": "Imaging & Visual Design",
+      "description": "Resize, convert, retouch, vectorize, and craft crisp photography, SVGs, and brand assets.",
+      "icon": "image",
+      "studio_count": 1,
+      "emergent": false
+    },
+    {
+      "slug": "video-motion-broadcast",
+      "name": "Video, Motion & Broadcast",
+      "description": "Trim, transcode, caption, stabilize, and prepare clips, reels, GIFs, and broadcast streams.",
+      "icon": "film",
+      "studio_count": 1,
+      "emergent": false
+    }
+  ],
+  "studios": [
+    {
+      "id": "photo-image-studio",
+      "slug": "photo_image_studio",
+      "module_name": "tools.photo_image_studio",
+      "source_file": "photo_image_studio.py",
+      "name": "All-in-One Photo & AI Image Studio",
+      "tagline": "Crop, remove backgrounds, color grade, add text or blur, extract palettes, compress to exact KB, and scrub EXIF metadata privately on your device.",
+      "execution_tier": "browser",
+      "local_only": true,
+      "supports_batch": true,
+      "cross_origin_isolated": false,
+      "categorizer_signals": {
+        "file_types": [
+          "png",
+          "jpg",
+          "jpeg",
+          "webp",
+          "avif",
+          "gif",
+          "ico",
+          "bmp",
+          "svg"
+        ],
+        "mime_types": [
+          "image/png",
+          "image/jpeg",
+          "image/webp",
+          "image/gif",
+          "image/bmp"
+        ],
+        "domain_terms": [
+          "photo",
+          "image",
+          "picture",
+          "background",
+          "cutout",
+          "remove",
+          "transparent",
+          "crop",
+          "resize",
+          "compress",
+          "webp",
+          "png",
+          "jpg",
+          "exif",
+          "palette",
+          "color",
+          "filter",
+          "retouch",
+          "blur",
+          "watermark",
+          "favicon",
+          "mockup"
+        ],
+        "action_verbs": [
+          "resize",
+          "crop",
+          "remove",
+          "compress",
+          "convert",
+          "enhance",
+          "recolor",
+          "optimize"
+        ],
+        "audience": [
+          "designers",
+          "creators",
+          "marketers",
+          "photographers",
+          "frontend",
+          "everyone"
+        ],
+        "hint_category": "imaging-visual-design"
+      },
+      "sub_tools": [
+        {
+          "id": "crop_resize",
+          "title": "Crop, Resize & Transform",
+          "summary": "Resize to exact pixels, lock social aspect ratios, rotate 90 degrees, or flip images cleanly.",
+          "intent_phrases": [
+            "resize image",
+            "crop photo to square",
+            "change image dimensions",
+            "rotate flip picture",
+            "16:9 thumbnail crop",
+            "social media image size"
+          ],
+          "aliases": [
+            "\u062a\u063a\u064a\u064a\u0631 \u062d\u062c\u0645 \u0627\u0644\u0635\u0648\u0631\u0629",
+            "\u0642\u0635 \u0627\u0644\u0635\u0648\u0631\u0629",
+            "\u062a\u0635\u0648\u06cc\u0631 \u06a9\u0627 \u0633\u0627\u0626\u0632 \u0628\u062f\u0644\u06cc\u06ba",
+            "recortar imagen",
+            "redimensionner photo"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "cutout",
+          "title": "Smart Background Cutout",
+          "summary": "Remove solid or studio backgrounds into clean transparent PNGs or swap in a fresh backdrop.",
+          "intent_phrases": [
+            "remove image background",
+            "make background transparent",
+            "cut out product photo",
+            "erase photo backdrop",
+            "transparent png cutout",
+            "change photo background color"
+          ],
+          "aliases": [
+            "\u0625\u0632\u0627\u0644\u0629 \u062e\u0644\u0641\u064a\u0629 \u0627\u0644\u0635\u0648\u0631\u0629",
+            "\u062a\u0641\u0631\u064a\u063a \u0627\u0644\u0635\u0648\u0631\u0629",
+            "\u062a\u0635\u0648\u06cc\u0631 \u06a9\u0627 \u067e\u0633 \u0645\u0646\u0638\u0631 \u06c1\u0679\u0627\u0626\u06cc\u06ba",
+            "quitar fondo imagen",
+            "supprimer arriere plan"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "color_filters",
+          "title": "Filters, Tone & Color Grade",
+          "summary": "Adjust exposure, contrast, saturation, warmth, sharpness, vignette, or apply one-click studio looks.",
+          "intent_phrases": [
+            "color grade photo",
+            "adjust photo brightness contrast",
+            "sharpen blurry image",
+            "black and white filter",
+            "auto enhance photo lighting",
+            "warm film photo look"
+          ],
+          "aliases": [
+            "\u062a\u0639\u062f\u064a\u0644 \u0623\u0644\u0648\u0627\u0646 \u0627\u0644\u0635\u0648\u0631\u0629",
+            "\u062a\u062d\u0633\u064a\u0646 \u0627\u0644\u0625\u0636\u0627\u0621\u0629",
+            "\u062a\u0635\u0648\u06cc\u0631 \u06a9\u06d2 \u0631\u0646\u06af \u062f\u0631\u0633\u062a \u06a9\u0631\u06cc\u06ba",
+            "filtros de foto",
+            "retouche couleur photo"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "retouch_text",
+          "title": "Text, Watermark, Blur & Frame",
+          "summary": "Add clean captions or watermarks, blur sensitive areas, or wrap screenshots in a studio frame.",
+          "intent_phrases": [
+            "blur face or license plate",
+            "pixelate sensitive info in screenshot",
+            "add text watermark to photo",
+            "screenshot mockup shadow frame",
+            "censor part of image"
+          ],
+          "aliases": [
+            "\u062a\u0645\u0648\u064a\u0647 \u062c\u0632\u0621 \u0645\u0646 \u0627\u0644\u0635\u0648\u0631\u0629",
+            "\u0625\u0636\u0627\u0641\u0629 \u0639\u0644\u0627\u0645\u0629 \u0645\u0627\u0626\u064a\u0629 \u0644\u0644\u0635\u0648\u0631\u0629",
+            "\u062a\u0635\u0648\u06cc\u0631 \u067e\u0631 \u062a\u062d\u0631\u06cc\u0631 \u0644\u06a9\u06be\u06cc\u06ba",
+            "difuminar imagen",
+            "flouter visage photo"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "compress_convert",
+          "title": "Compress (Target KB) & Convert",
+          "summary": "Shrink images to an exact KB budget and convert cleanly between WebP, PNG, JPEG, and icon sizes.",
+          "intent_phrases": [
+            "compress image under 100kb",
+            "reduce photo file size",
+            "convert png to webp",
+            "convert webp to jpg",
+            "shrink image for email",
+            "generate favicon png sizes"
+          ],
+          "aliases": [
+            "\u0636\u063a\u0637 \u0627\u0644\u0635\u0648\u0631\u0629",
+            "\u062a\u062d\u0648\u064a\u0644 \u0635\u064a\u063a\u0629 \u0627\u0644\u0635\u0648\u0631\u0629",
+            "\u062a\u0635\u0648\u06cc\u0631 \u06a9\u0627 \u0633\u0627\u0626\u0632 \u06a9\u0645 \u06a9\u0631\u06cc\u06ba",
+            "comprimir imagen",
+            "compresser photo webp"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "palette_mockup",
+          "title": "Color Palette & Contrast Lab",
+          "summary": "Extract dominant brand colors from any photo with HEX/RGB codes, WCAG contrast checks, and CSS variables.",
+          "intent_phrases": [
+            "extract color palette from image",
+            "get hex colors from photo",
+            "dominant colors image picker",
+            "brand palette css variables",
+            "image color contrast wcag"
+          ],
+          "aliases": [
+            "\u0627\u0633\u062a\u062e\u0631\u0627\u062c \u0627\u0644\u0623\u0644\u0648\u0627\u0646 \u0645\u0646 \u0627\u0644\u0635\u0648\u0631\u0629",
+            "\u0644\u0648\u062d\u0629 \u0623\u0644\u0648\u0627\u0646 \u0627\u0644\u0635\u0648\u0631\u0629",
+            "\u062a\u0635\u0648\u06cc\u0631 \u0633\u06d2 \u0631\u0646\u06af \u0646\u06a9\u0627\u0644\u06cc\u06ba",
+            "extraer paleta de colores",
+            "palette couleurs image"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "exif_inspect",
+          "title": "Inspect, Histogram & EXIF Scrub",
+          "summary": "Inspect hidden camera metadata, GPS tags, and RGB histograms, then strip private EXIF data cleanly.",
+          "intent_phrases": [
+            "remove exif metadata from photo",
+            "strip gps location from image",
+            "check photo metadata exif",
+            "inspect image dimensions transparency",
+            "clean photo privacy tags"
+          ],
+          "aliases": [
+            "\u062d\u0630\u0641 \u0628\u064a\u0627\u0646\u0627\u062a exif \u0645\u0646 \u0627\u0644\u0635\u0648\u0631\u0629",
+            "\u0625\u0632\u0627\u0644\u0629 \u0627\u0644\u0645\u0648\u0642\u0639 \u0645\u0646 \u0627\u0644\u0635\u0648\u0631\u0629",
+            "\u062a\u0635\u0648\u06cc\u0631 \u06a9\u0627 \u0645\u06cc\u0679\u0627 \u0688\u06cc\u0679\u0627 \u06c1\u0679\u0627\u0626\u06cc\u06ba",
+            "eliminar metadatos exif",
+            "supprimer exif photo"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        }
+      ],
+      "sub_tool_count": 7,
+      "workflow_links": [
+        {
+          "label": "Combine Photos into a PDF",
+          "url": "/tool/universal_pdf_studio?tab=convert",
+          "description": "Turn edited PNG or JPG images into a clean multi-page PDF document."
+        }
+      ],
+      "guide_pages": [
+        {
+          "title": "What This Studio Does",
+          "summary": "All-in-One Photo & AI Image Studio keeps your photos in browser memory so you can crop, cut out backgrounds, grade colors, blur sensitive regions, extract palettes, compress to target KB, and scrub EXIF metadata without re-uploading.",
+          "bullets": [
+            "7 composable image tabs sharing one live photo tray.",
+            "Click Use Output in Workspace to chain edits\u2014like Cutout -> Frame -> Compress to 100 KB.",
+            "Zero watermarks, zero daily limits, and zero server uploads."
+          ]
+        },
+        {
+          "title": "Steps & Presets",
+          "summary": "Drop one or more PNG, JPG, or WebP images (or click Load Sample Photos), pick any tab on the left, adjust controls or choose a preset, and run.",
+          "bullets": [
+            "Use Balanced for sharp everyday exports, Compact Web for fast page loads, or Lossless Studio for full-resolution PNGs.",
+            "In Smart Background Cutout, click anywhere on the image preview to sample a custom background color."
+          ]
+        },
+        {
+          "title": "How It Works & Privacy",
+          "summary": "Every pixel transform, background matte, palette extraction, and EXIF strip runs directly inside your browser using native Canvas and typed-array processing.",
+          "bullets": [
+            "Your personal photos and product shots never leave your device.",
+            "EXIF scrubbing creates a fresh pixel export with zero hidden GPS coordinates, camera serials, or embedded thumbnails."
+          ]
+        }
+      ],
+      "presets": [
+        {
+          "id": "balanced",
+          "label": "Balanced",
+          "description": "Sharp everyday output with clean WebP/PNG sizing"
+        },
+        {
+          "id": "compact",
+          "label": "Compact Web",
+          "description": "Fast web-ready compression targeting smaller KB budgets"
+        },
+        {
+          "id": "archival",
+          "label": "Lossless Studio",
+          "description": "Full-resolution lossless PNG export with crisp details"
+        }
+      ],
+      "sample_label": "Load Sample Photos",
+      "sample_payload": null,
+      "localized_aliases": [
+        "\u0627\u0633\u062a\u0648\u062f\u064a\u0648 \u0627\u0644\u0635\u0648\u0631 \u0627\u0644\u0634\u0627\u0645\u0644",
+        "\u0625\u0632\u0627\u0644\u0629 \u062e\u0644\u0641\u064a\u0629 \u0627\u0644\u0635\u0648\u0631 \u0648\u0636\u063a\u0637\u0647\u0627",
+        "\u0622\u0644 \u0627\u0646 \u0648\u0646 \u0641\u0648\u0679\u0648 \u0627\u0633\u0679\u0648\u0688\u06cc\u0648",
+        "Estudio de Fotos e Im\u00e1genes",
+        "quitar fondo y comprimir imagen",
+        "Studio Photo Tout-en-Un",
+        "supprimer fond et compresser photo"
+      ],
+      "client_bundle_url": "/static/studios/photo_image_studio.js",
+      "url": "/tool/photo_image_studio",
+      "primary_category": "imaging-visual-design",
+      "primary_category_name": "Imaging & Visual Design",
+      "primary_category_url": "/category/imaging-visual-design",
+      "secondary_categories": [
+        "documents-publishing",
+        "web-publishing-cms-nocode"
+      ],
+      "affinity_score": 1.0
+    },
+    {
+      "id": "audio-podcast-daw",
+      "slug": "audio_podcast_daw",
+      "module_name": "tools.audio_podcast_daw",
+      "source_file": "audio_podcast_daw.py",
+      "name": "Audio & Podcast Mastering DAW",
+      "tagline": "Trim waveforms, denoise voices with 3-band EQ, master to podcast or streaming LUFS, adjust pitch and reverb, split vocal stems, tag WAV files, and render spectrum cover art privately on your device.",
+      "execution_tier": "browser",
+      "local_only": true,
+      "supports_batch": true,
+      "cross_origin_isolated": false,
+      "categorizer_signals": {
+        "file_types": [
+          "wav",
+          "mp3",
+          "flac",
+          "ogg",
+          "m4a",
+          "aac"
+        ],
+        "mime_types": [
+          "audio/wav",
+          "audio/mpeg",
+          "audio/flac",
+          "audio/ogg"
+        ],
+        "domain_terms": [
+          "audio",
+          "sound",
+          "voice",
+          "podcast",
+          "music",
+          "waveform",
+          "loudness",
+          "lufs",
+          "denoise",
+          "normalize",
+          "stem",
+          "vocal",
+          "eq",
+          "spectrum",
+          "pitch",
+          "tempo",
+          "trim",
+          "fade",
+          "master",
+          "reverb"
+        ],
+        "action_verbs": [
+          "normalize",
+          "denoise",
+          "master",
+          "trim",
+          "pitch",
+          "analyze",
+          "mix"
+        ],
+        "audience": [
+          "podcasters",
+          "musicians",
+          "creators",
+          "audio",
+          "educators",
+          "everyone"
+        ],
+        "hint_category": "audio-music-voice"
+      },
+      "sub_tools": [
+        {
+          "id": "waveform_trim",
+          "title": "Waveform Trim, Fade & Splice",
+          "summary": "Trim In/Out regions visually, strip leading or trailing silence, apply smooth fades, reverse audio, and export lossless WAV.",
+          "intent_phrases": [
+            "trim audio file online",
+            "cut mp3 wav silence",
+            "add fade in fade out audio",
+            "reverse audio clip",
+            "edit podcast waveform"
+          ],
+          "aliases": [
+            "\u0642\u0635 \u0627\u0644\u0635\u0648\u062a",
+            "\u062d\u0630\u0641 \u0627\u0644\u0635\u0645\u062a \u0645\u0646 \u0627\u0644\u062a\u0633\u062c\u064a\u0644",
+            "\u0622\u0688\u06cc\u0648 \u06a9\u0627\u0679\u06cc\u06ba",
+            "recortar audio wav mp3",
+            "couper fichier audio"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "voice_denoise_eq",
+          "title": "Voice Denoise & 3-Band EQ",
+          "summary": "Remove 80 Hz room rumble, tame background hiss with an adaptive noise gate, and sculpt bass, vocal clarity, and air.",
+          "intent_phrases": [
+            "remove background noise from voice",
+            "clean podcast audio online",
+            "audio equalizer bass mid treble",
+            "high pass filter rumble cut",
+            "enhance voice clarity"
+          ],
+          "aliases": [
+            "\u0625\u0632\u0627\u0644\u0629 \u0627\u0644\u0636\u0648\u0636\u0627\u0621 \u0645\u0646 \u0627\u0644\u0635\u0648\u062a",
+            "\u062a\u062d\u0633\u064a\u0646 \u0635\u0648\u062a \u0627\u0644\u0628\u0648\u062f\u0643\u0627\u0633\u062a",
+            "\u0622\u0648\u0627\u0632 \u0633\u06d2 \u0634\u0648\u0631 \u06c1\u0679\u0627\u0626\u06cc\u06ba",
+            "quitar ruido de fondo audio",
+            "r\u00e9duire bruit fond voix"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "loudness_master",
+          "title": "Broadcast Loudness & Limiter",
+          "summary": "Measure integrated LUFS, True Peak, and ACX compliance, then master cleanly to -16 LUFS podcast or -14 LUFS streaming targets.",
+          "intent_phrases": [
+            "normalize podcast to -16 lufs",
+            "check audio loudness lufs true peak",
+            "acx audiobook compliance check",
+            "master audio volume limiter",
+            "make quiet recording louder"
+          ],
+          "aliases": [
+            "\u062a\u0648\u062d\u064a\u062f \u0645\u0633\u062a\u0648\u0649 \u0627\u0644\u0635\u0648\u062a lufs",
+            "\u0645\u0627\u0633\u062a\u0631\u0646\u062c \u0628\u0648\u062f\u0643\u0627\u0633\u062a",
+            "\u0622\u0688\u06cc\u0648 \u0644\u0627\u0624\u0688\u0646\u0633 \u0646\u0627\u0631\u0645\u0644\u0627\u0626\u0632",
+            "normalizar volumen lufs podcast",
+            "normaliser volume lufs"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "pitch_speed_reverb",
+          "title": "Pitch, Speed & Room Reverb",
+          "summary": "Shift tempo or musical pitch in semitones and blend natural studio room reverb with wet/dry control.",
+          "intent_phrases": [
+            "change audio speed tempo",
+            "shift song pitch semitones",
+            "add studio reverb to voice",
+            "slowed and reverb audio maker"
+          ],
+          "aliases": [
+            "\u062a\u063a\u064a\u064a\u0631 \u0633\u0631\u0639\u0629 \u0648\u0637\u0628\u0642\u0629 \u0627\u0644\u0635\u0648\u062a",
+            "\u0625\u0636\u0627\u0641\u0629 \u0635\u062f\u0649 \u0627\u062d\u062a\u0631\u0627\u0641\u064a \u0644\u0644\u0635\u0648\u062a",
+            "\u0622\u0648\u0627\u0632 \u06a9\u06cc \u0631\u0641\u062a\u0627\u0631 \u0627\u0648\u0631 \u067e\u0686 \u0628\u062f\u0644\u06cc\u06ba",
+            "cambiar tono y velocidad audio",
+            "changer vitesse hauteur audio"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "stem_split",
+          "title": "Vocal / Instrumental Stem Split",
+          "summary": "Separate stereo center vocals from wide stereo instrumentals using phase-aware mid-side extraction and band isolation.",
+          "intent_phrases": [
+            "remove vocals from song karaoke",
+            "isolate voice from music",
+            "split stereo audio stems",
+            "extract instrumental backing track"
+          ],
+          "aliases": [
+            "\u0641\u0635\u0644 \u0627\u0644\u0635\u0648\u062a \u0639\u0646 \u0627\u0644\u0645\u0648\u0633\u064a\u0642\u0649",
+            "\u0639\u0632\u0644 \u0627\u0644\u063a\u0646\u0627\u0621 \u0643\u0627\u0631\u064a\u0648\u0643\u064a",
+            "\u06af\u0627\u0646\u06d2 \u0633\u06d2 \u0622\u0648\u0627\u0632 \u0627\u0644\u06af \u06a9\u0631\u06cc\u06ba",
+            "quitar voz de una canci\u00f3n",
+            "s\u00e9parer voix et instrumental"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "convert_tags",
+          "title": "Audio Format, Bitrate & Metadata",
+          "summary": "Inspect WAV/MP3/FLAC/OGG headers, resample to 44.1/48 kHz, mix stereo to mono, and embed RIFF metadata tags.",
+          "intent_phrases": [
+            "convert audio to wav mono stereo",
+            "change audio sample rate 48khz",
+            "edit audio metadata tags",
+            "inspect wav mp3 flac header"
+          ],
+          "aliases": [
+            "\u062a\u062d\u0648\u064a\u0644 \u0635\u064a\u063a\u0629 \u0627\u0644\u0635\u0648\u062a \u0625\u0644\u0649 wav",
+            "\u062a\u0639\u062f\u064a\u0644 \u0628\u064a\u0627\u0646\u0627\u062a \u0645\u0644\u0641 \u0627\u0644\u0635\u0648\u062a",
+            "\u0622\u0688\u06cc\u0648 \u0641\u0627\u0631\u0645\u06cc\u0679 \u062a\u0628\u062f\u06cc\u0644 \u06a9\u0631\u06cc\u06ba",
+            "convertir audio a wav 48khz",
+            "convertir audio en wav"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "waveform_cover",
+          "title": "Waveform Cover Art & Spectrum",
+          "summary": "Inspect real FFT frequency spectrum balance and export crisp 1200\u00d71200 podcast cover art with your live audio waveform.",
+          "intent_phrases": [
+            "create podcast waveform cover art",
+            "audio frequency spectrum analyzer",
+            "generate audiogram image png",
+            "visualize audio waveform square cover"
+          ],
+          "aliases": [
+            "\u062a\u0635\u0645\u064a\u0645 \u063a\u0644\u0627\u0641 \u0628\u0648\u062f\u0643\u0627\u0633\u062a \u0628\u0645\u0648\u062c\u0629 \u0635\u0648\u062a\u064a\u0629",
+            "\u062a\u062d\u0644\u064a\u0644 \u062a\u0631\u062f\u062f\u0627\u062a \u0627\u0644\u0635\u0648\u062a",
+            "\u067e\u0648\u0688 \u06a9\u0627\u0633\u0679 \u06a9\u0648\u0631 \u0622\u0631\u0679 \u0628\u0646\u0627\u0626\u06cc\u06ba",
+            "portada de podcast con onda de audio",
+            "pochette podcast onde sonore"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        }
+      ],
+      "sub_tool_count": 7,
+      "workflow_links": [
+        {
+          "label": "Pair Audio With Video Reels",
+          "url": "/tool/video_subtitle_studio?tab=audio_extract",
+          "description": "Open Browser Video & Subtitle Studio to inspect clips or sync captions."
+        },
+        {
+          "label": "Retouch Podcast Cover Art",
+          "url": "/tool/photo_image_studio?tab=crop_resize",
+          "description": "Refine exported 1200\u00d71200 waveform cover art in All-in-One Photo & AI Image Studio."
+        }
+      ],
+      "guide_pages": [
+        {
+          "title": "What This Studio Does",
+          "summary": "Audio & Podcast Mastering DAW combines waveform trimming, voice denoise and 3-band EQ, broadcast LUFS loudness mastering, pitch/speed/reverb effects, mid-side vocal stem splitting, sample-rate conversion with metadata tags, and FFT spectrum cover art inside one browser workspace.",
+          "bullets": [
+            "Drop a WAV, MP3, OGG, or FLAC track once \u2014 every tab shares the same in-memory stereo audio buffer.",
+            "Click Load Sample Podcast & Music Mix to hear instant stereo voice-and-chime audio across every mastering tab.",
+            "Zero upload queues, zero paywalls, and zero watermarks on exported audio or artwork."
+          ]
+        },
+        {
+          "title": "Steps & Presets",
+          "summary": "Load your track (or sample mix), pick a workflow tab on the left rail, apply a preset or fine-tune controls, and export lossless WAV audio or PNG cover art.",
+          "bullets": [
+            "Use Podcast Broadcast (-16 LUFS) for spoken-word clarity, Streaming Master (-14 LUFS) for music, or Audiobook ACX (-20 LUFS) for narration.",
+            "Press \u2318Enter (Ctrl+Enter on Windows/Linux) to run the active mastering tab and listen directly in the Output Preview player."
+          ]
+        },
+        {
+          "title": "How It Works & Privacy",
+          "summary": "All waveform editing, biquad filtering, loudness metering, mid-side phase cancellation, Radix-2 FFT spectrum analysis, and PCM WAV encoding execute directly in browser memory.",
+          "bullets": [
+            "Unreleased podcasts, voice memos, and studio demos never leave your computer.",
+            "Binary header inspection checks RIFF/WAV, ID3/MP3, FLAC, and OGG signatures locally."
+          ]
+        }
+      ],
+      "presets": [
+        {
+          "id": "podcast_voice",
+          "label": "Podcast Broadcast (-16 LUFS)",
+          "description": "80 Hz rumble cut, gentle noise gate, vocal clarity EQ, and -16 LUFS master"
+        },
+        {
+          "id": "streaming_music",
+          "label": "Streaming Master (-14 LUFS)",
+          "description": "Warm stereo balance, -1 dBTP ceiling, and 44.1 kHz studio export"
+        },
+        {
+          "id": "audiobook_acx",
+          "label": "Audiobook ACX (-20 LUFS)",
+          "description": "Mono 44.1 kHz clean speech profile tuned for ACX loudness & -3 dB peak"
+        }
+      ],
+      "sample_label": "Load Sample Podcast & Music Mix",
+      "sample_payload": null,
+      "localized_aliases": [
+        "\u0627\u0633\u062a\u0648\u062f\u064a\u0648 \u0627\u0644\u0635\u0648\u062a \u0648\u0627\u0644\u0628\u0648\u062f\u0643\u0627\u0633\u062a",
+        "\u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u0635\u0648\u062a \u0648\u062a\u0646\u0638\u064a\u0641 \u0627\u0644\u0636\u0648\u0636\u0627\u0621",
+        "\u0622\u0688\u06cc\u0648 \u0627\u0648\u0631 \u067e\u0648\u0688 \u06a9\u0627\u0633\u0679 \u0627\u0633\u0679\u0648\u0688\u06cc\u0648",
+        "Estudio de Audio y Podcast",
+        "normalizar audio lufs y quitar ruido",
+        "Studio Audio et Podcast",
+        "nettoyer voix et convertir wav"
+      ],
+      "client_bundle_url": "/static/studios/audio_podcast_daw.js",
+      "url": "/tool/audio_podcast_daw",
+      "primary_category": "audio-music-voice",
+      "primary_category_name": "Audio, Music & Voice",
+      "primary_category_url": "/category/audio-music-voice",
+      "secondary_categories": [
+        "video-motion-broadcast",
+        "imaging-visual-design"
+      ],
+      "affinity_score": 1.0
+    },
+    {
+      "id": "video-subtitle-studio",
+      "slug": "video_subtitle_studio",
+      "module_name": "tools.video_subtitle_studio",
+      "source_file": "video_subtitle_studio.py",
+      "name": "Browser Video & Subtitle Studio",
+      "tagline": "Trim clips, reframe to 9:16 reels, edit and burn SRT/VTT subtitles, compress to target MB, export animated GIFs, extract WAV audio, and inspect video containers privately on your device.",
+      "execution_tier": "browser",
+      "local_only": true,
+      "supports_batch": true,
+      "cross_origin_isolated": false,
+      "categorizer_signals": {
+        "file_types": [
+          "mp4",
+          "webm",
+          "mov",
+          "mkv",
+          "srt",
+          "vtt",
+          "ass",
+          "gif"
+        ],
+        "mime_types": [
+          "video/mp4",
+          "video/webm",
+          "video/quicktime",
+          "text/vtt"
+        ],
+        "domain_terms": [
+          "video",
+          "clip",
+          "reel",
+          "subtitle",
+          "subtitles",
+          "caption",
+          "captions",
+          "srt",
+          "vtt",
+          "trim",
+          "cut",
+          "transcode",
+          "gif",
+          "bitrate",
+          "framerate",
+          "fps",
+          "storyboard",
+          "frame",
+          "vertical",
+          "aspect",
+          "broadcast"
+        ],
+        "action_verbs": [
+          "trim",
+          "transcode",
+          "caption",
+          "extract",
+          "compress",
+          "clip"
+        ],
+        "audience": [
+          "creators",
+          "editors",
+          "educators",
+          "marketers",
+          "broadcasters",
+          "everyone"
+        ],
+        "hint_category": "video-motion-broadcast"
+      },
+      "sub_tools": [
+        {
+          "id": "timeline_trim",
+          "title": "Timeline Trim, Split & Speed",
+          "summary": "Set frame-accurate In/Out trim points, adjust playback speed, mute audio, and export clean WebM clips.",
+          "intent_phrases": [
+            "trim video clip online",
+            "cut mp4 start and end",
+            "change video playback speed",
+            "mute audio in video",
+            "split video segment"
+          ],
+          "aliases": [
+            "\u0642\u0635 \u0627\u0644\u0641\u064a\u062f\u064a\u0648",
+            "\u062a\u0642\u0637\u064a\u0639 \u0645\u0642\u0637\u0639 \u0641\u064a\u062f\u064a\u0648",
+            "\u0648\u06cc\u0688\u06cc\u0648 \u06a9\u0627\u0679\u06cc\u06ba",
+            "recortar video",
+            "couper une vid\u00e9o"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "reframe_reel",
+          "title": "Vertical 9:16 Reframe & Social Crop",
+          "summary": "Reframe horizontal videos into 9:16 Reels, Shorts, TikTok, 1:1 Square, or 4:5 Portrait with smart pan or ambient blur.",
+          "intent_phrases": [
+            "convert horizontal video to vertical 9:16",
+            "reframe video for reels tiktok shorts",
+            "crop video to square 1:1",
+            "blur video pillarbox background",
+            "resize video aspect ratio"
+          ],
+          "aliases": [
+            "\u062a\u062d\u0648\u064a\u0644 \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0625\u0644\u0649 \u0639\u0645\u0648\u062f\u064a \u0631\u064a\u0644\u0632",
+            "\u0642\u0635 \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0644\u0625\u0646\u0633\u062a\u063a\u0631\u0627\u0645",
+            "\u0648\u0631\u0679\u06cc\u06a9\u0644 \u0648\u06cc\u0688\u06cc\u0648 \u0628\u0646\u0627\u0626\u06cc\u06ba",
+            "video vertical 9:16 reels",
+            "recadrer vid\u00e9o verticale"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "subtitles",
+          "title": "SRT / WebVTT Subtitle Editor & Burn-In",
+          "summary": "Edit, shift timing, audit reading speed (CPS), convert between SRT/VTT/TXT, and preview or burn captions into video.",
+          "intent_phrases": [
+            "edit srt subtitles online",
+            "convert srt to vtt",
+            "shift subtitle timing resync",
+            "burn subtitles into video",
+            "check subtitle reading speed overlap"
+          ],
+          "aliases": [
+            "\u062a\u0639\u062f\u064a\u0644 \u0645\u0644\u0641 \u0627\u0644\u062a\u0631\u062c\u0645\u0629 srt",
+            "\u062a\u062d\u0648\u064a\u0644 srt \u0625\u0644\u0649 vtt",
+            "\u0633\u0628 \u0679\u0627\u0626\u0679\u0644 \u0627\u06cc\u0688\u0679 \u06a9\u0631\u06cc\u06ba",
+            "editor de subt\u00edtulos srt vtt",
+            "\u00e9diteur sous-titres srt vtt"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "compress_bitrate",
+          "title": "Target-MB Compress & Bitrate Planner",
+          "summary": "Calculate exact video/audio bitrates to fit a target MB budget and re-encode smaller WebM clips locally.",
+          "intent_phrases": [
+            "compress video under 25mb",
+            "reduce video file size for discord email",
+            "video bitrate calculator target mb",
+            "shrink mp4 webm size",
+            "downscale video to 720p"
+          ],
+          "aliases": [
+            "\u0636\u063a\u0637 \u062d\u062c\u0645 \u0627\u0644\u0641\u064a\u062f\u064a\u0648",
+            "\u062a\u0642\u0644\u064a\u0644 \u0645\u0633\u0627\u062d\u0629 \u0627\u0644\u0641\u064a\u062f\u064a\u0648",
+            "\u0648\u06cc\u0688\u06cc\u0648 \u06a9\u0627 \u0633\u0627\u0626\u0632 \u06a9\u0645 \u06a9\u0631\u06cc\u06ba",
+            "comprimir video tama\u00f1o mb",
+            "compresser vid\u00e9o taille mb"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "gif_frames",
+          "title": "Animated GIF & Frame Capture",
+          "summary": "Turn any video clip into a smooth looping GIF, grab crisp PNG thumbnails, or build a 3\u00d72 storyboard sheet.",
+          "intent_phrases": [
+            "convert video to animated gif",
+            "extract frame from video png",
+            "video thumbnail grabber",
+            "create video storyboard contact sheet",
+            "mp4 webm to looping gif"
+          ],
+          "aliases": [
+            "\u062a\u062d\u0648\u064a\u0644 \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0625\u0644\u0649 gif",
+            "\u0627\u0633\u062a\u062e\u0631\u0627\u062c \u0635\u0648\u0631\u0629 \u0645\u0646 \u0627\u0644\u0641\u064a\u062f\u064a\u0648",
+            "\u0648\u06cc\u0688\u06cc\u0648 \u0633\u06d2 gif \u0628\u0646\u0627\u0626\u06cc\u06ba",
+            "convertir video a gif",
+            "convertir vid\u00e9o en gif"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "audio_extract",
+          "title": "Audio Track Extract & WAV Export",
+          "summary": "Extract clean 16-bit WAV audio from video clips, inspect waveform peaks, and apply gentle fade-in or fade-out.",
+          "intent_phrases": [
+            "extract audio from video wav",
+            "strip sound from mp4 webm",
+            "video to wav audio converter",
+            "inspect video audio waveform"
+          ],
+          "aliases": [
+            "\u0627\u0633\u062a\u062e\u0631\u0627\u062c \u0627\u0644\u0635\u0648\u062a \u0645\u0646 \u0627\u0644\u0641\u064a\u062f\u064a\u0648",
+            "\u062a\u062d\u0648\u064a\u0644 \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0625\u0644\u0649 \u0635\u0648\u062a",
+            "\u0648\u06cc\u0688\u06cc\u0648 \u0633\u06d2 \u0622\u0688\u06cc\u0648 \u0646\u06a9\u0627\u0644\u06cc\u06ba",
+            "extraer audio de video",
+            "extraire audio vid\u00e9o"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "inspect_kenburns",
+          "title": "Inspect Container & Ken Burns Reel",
+          "summary": "Audit MP4/WebM container boxes and fast-start readiness, or animate still photos into a smooth Ken Burns motion reel.",
+          "intent_phrases": [
+            "inspect mp4 moov fast start metadata",
+            "check video container codecs",
+            "ken burns photo slideshow video",
+            "animate images into video reel"
+          ],
+          "aliases": [
+            "\u0641\u062d\u0635 \u0645\u0644\u0641 \u0627\u0644\u0641\u064a\u062f\u064a\u0648",
+            "\u0625\u0646\u0634\u0627\u0621 \u0641\u064a\u062f\u064a\u0648 \u0645\u0646 \u0627\u0644\u0635\u0648\u0631",
+            "\u0648\u06cc\u0688\u06cc\u0648 \u0645\u06cc\u0679\u0627 \u0688\u06cc\u0679\u0627 \u0686\u06cc\u06a9 \u06a9\u0631\u06cc\u06ba",
+            "inspeccionar contenedor mp4",
+            "inspecter m\u00e9tadonn\u00e9es vid\u00e9o"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        }
+      ],
+      "sub_tool_count": 7,
+      "workflow_links": [
+        {
+          "label": "Retouch Captured Video Frames",
+          "url": "/tool/photo_image_studio?tab=color_filters",
+          "description": "Open grabbed PNG thumbnails in All-in-One Photo & AI Image Studio."
+        }
+      ],
+      "guide_pages": [
+        {
+          "title": "What This Studio Does",
+          "summary": "Browser Video & Subtitle Studio unifies trimming, 9:16 vertical reframing, SRT/WebVTT subtitle editing and burn-in, target-MB bitrate compression, animated GIF & storyboard capture, WAV audio extraction, and container inspection inside one private workspace.",
+          "bullets": [
+            "Load a video clip and subtitle file once \u2014 both stay in memory as you move across every tab.",
+            "Click Load Sample Clip & Subtitles to test trimming, caption burn-in, and animated GIF export immediately.",
+            "Zero watermarks, zero upload queues, and zero account walls."
+          ]
+        },
+        {
+          "title": "Steps & Presets",
+          "summary": "Drop an MP4, WebM, or MOV video (and optional .srt/.vtt subtitles), pick any tab on the left rail, fine-tune controls or choose a preset, and export.",
+          "bullets": [
+            "Use Balanced HD for crisp everyday clips, Compact Share for chat/email size limits, or Broadcast Clarity for high-bitrate exports.",
+            "In the Subtitles tab, you can shift all cue timestamps in milliseconds and audit reading speed (CPS) before exporting .srt or .vtt."
+          ]
+        },
+        {
+          "title": "How It Works & Privacy",
+          "summary": "Video playback, Canvas frame compositing, subtitle parsing, animated GIF encoding, WAV synthesis, and container inspection all execute directly inside your browser.",
+          "bullets": [
+            "Your private recordings, screen captures, and unreleased drafts never leave your device.",
+            "Container inspection reads MP4/WebM header boxes locally without uploading gigabytes to a remote server."
+          ]
+        }
+      ],
+      "presets": [
+        {
+          "id": "balanced",
+          "label": "Balanced HD",
+          "description": "Clean 720p/1080p quality with smooth 30 fps pacing"
+        },
+        {
+          "id": "compact",
+          "label": "Compact Share",
+          "description": "Tighter bitrate and smaller dimensions for chat or email"
+        },
+        {
+          "id": "archival",
+          "label": "Broadcast Clarity",
+          "description": "High-bitrate export preserving sharp motion and captions"
+        }
+      ],
+      "sample_label": "Load Sample Clip & Subtitles",
+      "sample_payload": null,
+      "localized_aliases": [
+        "\u0627\u0633\u062a\u0648\u062f\u064a\u0648 \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0648\u0627\u0644\u062a\u0631\u062c\u0645\u0629",
+        "\u0642\u0635 \u0627\u0644\u0641\u064a\u062f\u064a\u0648 \u0648\u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u062a\u0631\u062c\u0645\u0629",
+        "\u0648\u06cc\u0688\u06cc\u0648 \u0627\u0648\u0631 \u0633\u0628 \u0679\u0627\u0626\u0679\u0644 \u0627\u0633\u0679\u0648\u0688\u06cc\u0648",
+        "Estudio de Video y Subt\u00edtulos",
+        "recortar video y editar srt",
+        "Studio Vid\u00e9o et Sous-titres",
+        "couper vid\u00e9o et cr\u00e9er gif"
+      ],
+      "client_bundle_url": "/static/studios/video_subtitle_studio.js",
+      "url": "/tool/video_subtitle_studio",
+      "primary_category": "video-motion-broadcast",
+      "primary_category_name": "Video, Motion & Broadcast",
+      "primary_category_url": "/category/video-motion-broadcast",
+      "secondary_categories": [
+        "imaging-visual-design",
+        "audio-music-voice"
+      ],
+      "affinity_score": 1.0
+    },
+    {
+      "id": "universal-pdf-studio",
+      "slug": "universal_pdf_studio",
+      "module_name": "tools.universal_pdf_studio",
+      "source_file": "universal_pdf_studio.py",
+      "name": "Universal PDF Studio",
+      "tagline": "Merge, split, organize, compress, edit forms, sign, watermark, redact, convert, and inspect PDFs privately on your device.",
+      "execution_tier": "browser",
+      "local_only": true,
+      "supports_batch": true,
+      "cross_origin_isolated": false,
+      "categorizer_signals": {
+        "file_types": [
+          "pdf",
+          "application/pdf",
+          "png",
+          "jpg",
+          "jpeg",
+          "md",
+          "txt"
+        ],
+        "domain_terms": [
+          "pdf",
+          "document",
+          "pages",
+          "merge",
+          "split",
+          "organize",
+          "compress",
+          "sign",
+          "signature",
+          "watermark",
+          "redact",
+          "forms",
+          "bates",
+          "convert",
+          "compare",
+          "spread",
+          "inspect"
+        ],
+        "action_verbs": [
+          "merge",
+          "split",
+          "compress",
+          "sign",
+          "redact",
+          "annotate",
+          "reorder",
+          "convert",
+          "flatten"
+        ],
+        "audience": [
+          "office",
+          "legal",
+          "students",
+          "publishers",
+          "writers",
+          "everyone"
+        ],
+        "hint_category": "documents-publishing"
+      },
+      "sub_tools": [
+        {
+          "id": "organize",
+          "title": "Organize, Merge & Split",
+          "summary": "Combine multiple PDFs, reorder, rotate, duplicate, or remove pages, and split by custom page ranges.",
+          "intent_phrases": [
+            "merge pdf files",
+            "combine multiple pdfs into one",
+            "split pdf pages",
+            "extract pages from pdf",
+            "rotate pdf pages",
+            "reorder pdf pages",
+            "delete pages from pdf"
+          ],
+          "aliases": [
+            "\u062f\u0645\u062c PDF",
+            "\u062a\u0642\u0633\u064a\u0645 PDF",
+            "unir PDF",
+            "dividir PDF",
+            "fusionner PDF"
+          ],
+          "supports_batch": true,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "compress",
+          "title": "Compress & Optimize",
+          "summary": "Shrink PDF size across five optimization profiles with object-stream packing and metadata scrubbing.",
+          "intent_phrases": [
+            "compress pdf",
+            "compress a large pdf",
+            "reduce pdf file size",
+            "shrink pdf for email",
+            "optimize pdf under 2mb"
+          ],
+          "aliases": [
+            "\u0636\u063a\u0637 PDF",
+            "comprimir PDF",
+            "reduire taille PDF"
+          ],
+          "supports_batch": true,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "edit",
+          "title": "Edit, Forms & Page Numbers",
+          "summary": "Fill interactive PDF form fields, add headers, footers, text stamps, and sequential Bates page numbers.",
+          "intent_phrases": [
+            "fill pdf form",
+            "add page numbers to pdf",
+            "bates numbering pdf",
+            "add header footer to pdf",
+            "edit pdf text stamp",
+            "flatten pdf form"
+          ],
+          "aliases": [
+            "\u062a\u0639\u0628\u0626\u0629 \u0646\u0645\u0627\u0630\u062c PDF",
+            "numerar paginas PDF",
+            "remplir formulaire PDF"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "sign",
+          "title": "Sign & Watermark",
+          "summary": "Draw or type a crisp signature on any page and add clean diagonal or tiled text watermarks.",
+          "intent_phrases": [
+            "sign pdf online",
+            "add signature to pdf",
+            "watermark pdf",
+            "stamp confidential on pdf",
+            "e-sign pdf locally"
+          ],
+          "aliases": [
+            "\u062a\u0648\u0642\u064a\u0639 PDF",
+            "\u0639\u0644\u0627\u0645\u0629 \u0645\u0627\u0626\u064a\u0629 PDF",
+            "firmar PDF",
+            "signer PDF"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "redact",
+          "title": "Redact & Sanitize",
+          "summary": "Permanently mask sensitive regions on chosen pages and scrub hidden author, software, and date metadata.",
+          "intent_phrases": [
+            "redact pdf",
+            "black out text in pdf",
+            "remove pdf metadata",
+            "sanitize pdf before sharing",
+            "strip author info from pdf"
+          ],
+          "aliases": [
+            "\u062d\u062c\u0628 \u0628\u064a\u0627\u0646\u0627\u062a PDF",
+            "censurar PDF",
+            "masquer PDF"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "convert",
+          "title": "Convert to & from PDF",
+          "summary": "Turn PNG or JPG images and Markdown documents into cleanly typeset PDFs, or export structured reports.",
+          "intent_phrases": [
+            "images to pdf",
+            "jpg to pdf",
+            "png to pdf",
+            "markdown to pdf",
+            "text to pdf",
+            "export pdf report"
+          ],
+          "aliases": [
+            "\u062a\u062d\u0648\u064a\u0644 \u0627\u0644\u0635\u0648\u0631 \u0625\u0644\u0649 PDF",
+            "imagenes a PDF",
+            "images vers PDF"
+          ],
+          "supports_batch": true,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        },
+        {
+          "id": "inspect",
+          "title": "Inspect, Compare & Spread Split",
+          "summary": "Inspect exact page dimensions and forms, compare two PDFs side by side, or split 2-up landscape spreads.",
+          "intent_phrases": [
+            "inspect pdf metadata",
+            "compare two pdf files",
+            "split two page spread pdf",
+            "check pdf page size",
+            "prepare pdf for ocr"
+          ],
+          "aliases": [
+            "\u0645\u0642\u0627\u0631\u0646\u0629 \u0645\u0644\u0641\u064a PDF",
+            "comparar PDF",
+            "comparer PDF"
+          ],
+          "supports_batch": false,
+          "execution_tier": "browser",
+          "presets": [],
+          "advanced_options": []
+        }
+      ],
+      "sub_tool_count": 7,
+      "workflow_links": [],
+      "guide_pages": [
+        {
+          "title": "Overview",
+          "summary": "Universal PDF Studio brings merging, splitting, compression, form filling, signing, redaction, conversion, and inspection into one calm tab.",
+          "bullets": [
+            "Load one or multiple PDFs once \u2014 they stay in memory as you move across every tab.",
+            "Use 'Use Output in Workspace' after any step to chain edits (for example: Merge -> Compress -> Sign) without re-uploading."
+          ]
+        },
+        {
+          "title": "Steps & Presets",
+          "summary": "Drop your PDFs (or click Load Sample PDFs), choose a tab along the side rail, pick a preset, and press Run Action.",
+          "bullets": [
+            "Use Balanced for everyday work, Compact for smaller email attachments, or Highest Clarity for print.",
+            "Expand Quality & output options only when you want custom filename prefixes, exact coordinates, or metadata controls."
+          ]
+        },
+        {
+          "title": "How It Works & Privacy",
+          "summary": "All PDF operations run directly inside your browser memory on your device \u2014 your files never leave your computer or phone.",
+          "bullets": [
+            "Zero uploads, zero accounts, zero watermarks, and works offline once installed.",
+            "Real PDF header signatures are verified automatically so corrupted or renamed files are caught safely."
+          ]
+        }
+      ],
+      "presets": [
+        {
+          "id": "balanced",
+          "label": "Balanced",
+          "hint": "Clean everyday quality with smart defaults"
+        },
+        {
+          "id": "compact",
+          "label": "Compact",
+          "hint": "Smaller file size with stream optimization and metadata cleanup"
+        },
+        {
+          "id": "archival",
+          "label": "Highest Clarity",
+          "hint": "Preserve original layout and full visual fidelity"
+        }
+      ],
+      "sample_label": "Load Sample PDFs",
+      "sample_payload": null,
+      "localized_aliases": [
+        "\u0627\u0633\u062a\u0648\u062f\u064a\u0648 PDF \u0627\u0644\u0634\u0627\u0645\u0644",
+        "\u062f\u0645\u062c \u0648\u0636\u063a\u0637 \u0645\u0644\u0641\u0627\u062a PDF",
+        "\u06cc\u0648\u0646\u06cc\u0648\u0631\u0633\u0644 \u067e\u06cc \u0688\u06cc \u0627\u06cc\u0641 \u0627\u0633\u0679\u0648\u0688\u06cc\u0648",
+        "Estudio PDF Universal",
+        "unir y comprimir PDF",
+        "Studio PDF Universel",
+        "fusionner et compresser PDF"
+      ],
+      "client_bundle_url": "/static/studios/universal_pdf_studio.js",
+      "url": "/tool/universal_pdf_studio",
+      "primary_category": "documents-publishing",
+      "primary_category_name": "Documents & Publishing",
+      "primary_category_url": "/category/documents-publishing",
+      "secondary_categories": [
+        "imaging-visual-design",
+        "ai-prompts-llm"
+      ],
+      "affinity_score": 1.0
+    }
+  ],
+  "redirects": {
+    "/docs-guide": "/docs",
+    "/docs-guide/": "/docs"
+  }
+}

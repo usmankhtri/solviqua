@@ -49,6 +49,11 @@ export default defineConfig(() => {
                 priority: 25,
               },
               {
+                name: 'vendor-pdf',
+                test: /node_modules[\\/]pdf-lib[\\/]/,
+                priority: 24,
+              },
+              {
                 name: 'catalog-p1-p3',
                 test: /src[\\/]lib[\\/]phase[1-3]Catalog\.ts/,
                 priority: 20,

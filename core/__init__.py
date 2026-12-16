@@ -1,1 +1,1 @@
-"""Solviqua Core Engine Package."""
+"""Solviqua core platform modules."""

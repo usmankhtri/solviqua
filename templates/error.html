@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="max-w-xl mx-auto px-4 sm:px-6 py-24 text-center space-y-5">
+  <p class="font-mono text-sm font-semibold text-[#2563EB] dark:text-[#60A5FA]">{{ error_code }}</p>
+  <h1 class="font-display font-bold text-3xl sm:text-4xl text-[#0F172A] dark:text-[#F8FAFC]">{{ error_title }}</h1>
+  <p class="text-sm sm:text-base text-[#334155] dark:text-[#CBD5E1]">{{ error_message }}</p>
+  <div class="pt-4 flex flex-wrap items-center justify-center gap-3">
+    <a href="/" class="inline-flex items-center justify-center h-11 px-5 rounded-lg sq-btn-primary text-sm font-semibold">Return Home</a>
+    <a href="/docs" class="inline-flex items-center justify-center h-11 px-5 rounded-lg border border-[#E2E8F0] dark:border-[rgba(148,163,184,0.22)] bg-[#FFFFFF] dark:bg-[#0A1728] text-sm font-medium text-[#0F172A] dark:text-[#F8FAFC]">Open Help &amp; Guides</a>
+  </div>
+</section>
+{% endblock %}
